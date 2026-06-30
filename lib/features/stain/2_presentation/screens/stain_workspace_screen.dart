@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:production_inventory_system/app/state/app_session_controller.dart';
-import 'package:production_inventory_system/app/theme/app_theme.dart';
-import 'package:production_inventory_system/dependencies_injection.dart';
-import 'package:production_inventory_system/features/stain/0_data/models/stain_item.dart';
-import 'package:production_inventory_system/features/stain/1_domain/services/stain_service.dart';
+import 'package:production_system_online/app/state/app_session_controller.dart';
+import 'package:production_system_online/app/theme/app_theme.dart';
+import 'package:production_system_online/dependencies_injection.dart';
+import 'package:production_system_online/features/stain/0_data/models/stain_item.dart';
+import 'package:production_system_online/features/stain/1_domain/services/stain_service.dart';
 
 class StainWorkspaceScreenProvider extends StatelessWidget {
   const StainWorkspaceScreenProvider({required this.viewKey, super.key});

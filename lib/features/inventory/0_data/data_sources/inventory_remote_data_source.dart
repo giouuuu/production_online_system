@@ -1,8 +1,8 @@
-import 'package:production_inventory_system/features/inventory/0_data/models/inventory_product.dart';
-import 'package:production_inventory_system/features/inventory/0_data/models/inventory_product_variant.dart';
-import 'package:production_inventory_system/features/inventory/0_data/models/inventory_product_variant_lookup.dart';
-import 'package:production_inventory_system/features/inventory/0_data/models/inventory_sku_location_snapshot.dart';
-import 'package:production_inventory_system/features/warehouse/0_data/models/warehouse_storage_zone.dart';
+import 'package:production_system_online/features/inventory/0_data/models/inventory_product.dart';
+import 'package:production_system_online/features/inventory/0_data/models/inventory_product_variant.dart';
+import 'package:production_system_online/features/inventory/0_data/models/inventory_product_variant_lookup.dart';
+import 'package:production_system_online/features/inventory/0_data/models/inventory_sku_location_snapshot.dart';
+import 'package:production_system_online/features/warehouse/0_data/models/warehouse_storage_zone.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class InventoryRemoteDataSource {

@@ -1,13 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:production_inventory_system/app/services/device_sync_service.dart';
-import 'package:production_inventory_system/app/state/app_session_controller.dart';
-import 'package:production_inventory_system/core/sync/production_inventory_sync_local_data_source.dart';
-import 'package:production_inventory_system/core/sync/production_inventory_sync_remote_data_source.dart';
-import 'package:production_inventory_system/core/sync/production_inventory_sync_snapshot.dart';
-import 'package:production_inventory_system/features/production/1_domain/services/production_order_service.dart';
-import 'package:production_inventory_system/features/transfer/0_data/models/transfer_models.dart';
-import 'package:production_inventory_system/features/transfer/1_domain/services/transfer_service.dart';
-import 'package:production_inventory_system/features/warehouse/1_domain/services/warehouse_storage_service.dart';
+import 'package:production_system_online/app/services/device_sync_service.dart';
+import 'package:production_system_online/app/state/app_session_controller.dart';
+import 'package:production_system_online/core/sync/production_inventory_sync_local_data_source.dart';
+import 'package:production_system_online/core/sync/production_inventory_sync_remote_data_source.dart';
+import 'package:production_system_online/core/sync/production_inventory_sync_snapshot.dart';
+import 'package:production_system_online/features/production/1_domain/services/production_order_service.dart';
+import 'package:production_system_online/features/transfer/0_data/models/transfer_models.dart';
+import 'package:production_system_online/features/transfer/1_domain/services/transfer_service.dart';
+import 'package:production_system_online/features/warehouse/1_domain/services/warehouse_storage_service.dart';
 
 void main() {
   test(

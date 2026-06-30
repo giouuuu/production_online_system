@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:postgrest/postgrest.dart';
-import 'package:production_inventory_system/app/state/app_session_controller.dart';
-import 'package:production_inventory_system/app/theme/app_theme.dart';
-import 'package:production_inventory_system/app/widgets/branded_loading_indicator.dart';
-import 'package:production_inventory_system/dependencies_injection.dart';
-import 'package:production_inventory_system/features/production/0_data/models/production_order_detail.dart';
-import 'package:production_inventory_system/features/production/0_data/models/production_order_summary.dart';
-import 'package:production_inventory_system/features/production/1_domain/services/production_order_service.dart';
-import 'package:production_inventory_system/features/warehouse/0_data/data_sources/warehouse_remote_data_source.dart';
-import 'package:production_inventory_system/features/warehouse/0_data/models/warehouse_dashboard_snapshot.dart';
-import 'package:production_inventory_system/features/warehouse/0_data/models/warehouse_line_job_record.dart';
-import 'package:production_inventory_system/features/warehouse/0_data/models/warehouse_production_stage_option.dart';
-import 'package:production_inventory_system/features/warehouse/0_data/models/warehouse_storage_zone.dart';
-import 'package:production_inventory_system/features/warehouse/0_data/models/warehouse_summary.dart';
-import 'package:production_inventory_system/features/warehouse/1_domain/services/warehouse_dashboard_service.dart';
-import 'package:production_inventory_system/features/warehouse/1_domain/services/warehouse_storage_service.dart';
-import 'package:production_inventory_system/features/warehouse/2_presentation/screens/warehouse_storage_zone_screen.dart'
+import 'package:production_system_online/app/state/app_session_controller.dart';
+import 'package:production_system_online/app/theme/app_theme.dart';
+import 'package:production_system_online/app/widgets/branded_loading_indicator.dart';
+import 'package:production_system_online/dependencies_injection.dart';
+import 'package:production_system_online/features/production/0_data/models/production_order_detail.dart';
+import 'package:production_system_online/features/production/0_data/models/production_order_summary.dart';
+import 'package:production_system_online/features/production/1_domain/services/production_order_service.dart';
+import 'package:production_system_online/features/warehouse/0_data/data_sources/warehouse_remote_data_source.dart';
+import 'package:production_system_online/features/warehouse/0_data/models/warehouse_dashboard_snapshot.dart';
+import 'package:production_system_online/features/warehouse/0_data/models/warehouse_line_job_record.dart';
+import 'package:production_system_online/features/warehouse/0_data/models/warehouse_production_stage_option.dart';
+import 'package:production_system_online/features/warehouse/0_data/models/warehouse_storage_zone.dart';
+import 'package:production_system_online/features/warehouse/0_data/models/warehouse_summary.dart';
+import 'package:production_system_online/features/warehouse/1_domain/services/warehouse_dashboard_service.dart';
+import 'package:production_system_online/features/warehouse/1_domain/services/warehouse_storage_service.dart';
+import 'package:production_system_online/features/warehouse/2_presentation/screens/warehouse_storage_zone_screen.dart'
     as storage_zone_preview;
 
 class WarehouseDashboardScreenProvider extends StatelessWidget {

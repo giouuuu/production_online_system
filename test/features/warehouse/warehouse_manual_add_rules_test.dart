@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:production_inventory_system/features/warehouse/1_domain/warehouse_manual_add_rules.dart';
+import 'package:production_system_online/features/warehouse/1_domain/warehouse_manual_add_rules.dart';
 
 void main() {
   group('warehouse manual add rules', () {

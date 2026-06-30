@@ -1,10 +1,10 @@
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:production_inventory_system/core/local/app_local_database.dart';
-import 'package:production_inventory_system/features/inventory/0_data/data_sources/inventory_local_data_source.dart';
-import 'package:production_inventory_system/features/inventory/0_data/models/inventory_sku_location_snapshot.dart';
-import 'package:production_inventory_system/features/warehouse/0_data/models/warehouse_storage_zone.dart';
+import 'package:production_system_online/core/local/app_local_database.dart';
+import 'package:production_system_online/features/inventory/0_data/data_sources/inventory_local_data_source.dart';
+import 'package:production_system_online/features/inventory/0_data/models/inventory_sku_location_snapshot.dart';
+import 'package:production_system_online/features/warehouse/0_data/models/warehouse_storage_zone.dart';
 
 void main() {
   group('InventoryLocalDataSource.fetchSkuLocationSnapshot', () {

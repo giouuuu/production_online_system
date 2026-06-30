@@ -1,28 +1,21 @@
-import 'package:production_inventory_system/app/config/app_router.dart';
-import 'package:production_inventory_system/app/state/app_session_controller.dart';
-import 'package:production_inventory_system/core/local/app_local_database.dart';
-import 'package:production_inventory_system/core/rbac/admin_route_access_dto.dart';
-import 'package:production_inventory_system/core/rbac/route_access_service.dart';
+import 'package:production_system_online/app/config/app_router.dart';
+import 'package:production_system_online/app/state/app_session_controller.dart';
+import 'package:production_system_online/core/rbac/admin_route_access_dto.dart';
+import 'package:production_system_online/core/rbac/route_access_service.dart';
 import 'package:flutter/foundation.dart';
-import 'package:production_inventory_system/features/auth/0_data/data_sources/auth_local_data_source.dart';
-import 'package:production_inventory_system/features/auth/0_data/data_sources/auth_remote_data_source.dart';
-import 'package:production_inventory_system/features/auth/0_data/models/app_notification_summary.dart';
-import 'package:production_inventory_system/features/auth/0_data/models/auth_user_profile.dart';
-import 'package:production_inventory_system/features/auth/0_data/models/offline_cached_account_summary.dart';
-import 'package:production_inventory_system/features/auth/0_data/models/offline_session_snapshot.dart';
-import 'package:production_inventory_system/features/auth/0_data/models/remembered_auth_credentials.dart';
-import 'package:production_inventory_system/features/inventory/1_domain/services/inventory_enrollment_service.dart';
-import 'package:production_inventory_system/features/production/1_domain/services/production_order_service.dart';
-import 'package:production_inventory_system/features/warehouse/0_data/data_sources/warehouse_remote_data_source.dart';
-import 'package:production_inventory_system/features/warehouse/0_data/models/app_menu_summary.dart';
-import 'package:production_inventory_system/features/warehouse/0_data/models/invitable_user_summary.dart';
-import 'package:production_inventory_system/features/warehouse/0_data/models/warehouse_role_assignment_summary.dart';
-import 'package:production_inventory_system/features/warehouse/0_data/models/warehouse_role_menu_access.dart';
-import 'package:production_inventory_system/features/warehouse/0_data/models/warehouse_role_summary.dart';
-import 'package:production_inventory_system/features/warehouse/0_data/models/warehouse_summary.dart';
-import 'package:production_inventory_system/features/warehouse/0_data/models/warehouse_user_summary.dart';
-import 'package:production_inventory_system/features/warehouse/1_domain/services/warehouse_storage_service.dart';
-
+import 'package:production_system_online/features/auth/0_data/data_sources/auth_local_data_source.dart';
+import 'package:production_system_online/features/auth/0_data/data_sources/auth_remote_data_source.dart';
+import 'package:production_system_online/features/auth/0_data/models/app_notification_summary.dart';
+import 'package:production_system_online/features/auth/0_data/models/auth_user_profile.dart';
+import 'package:production_system_online/features/auth/0_data/models/remembered_auth_credentials.dart';
+import 'package:production_system_online/features/warehouse/0_data/data_sources/warehouse_remote_data_source.dart';
+import 'package:production_system_online/features/warehouse/0_data/models/app_menu_summary.dart';
+import 'package:production_system_online/features/warehouse/0_data/models/invitable_user_summary.dart';
+import 'package:production_system_online/features/warehouse/0_data/models/warehouse_role_assignment_summary.dart';
+import 'package:production_system_online/features/warehouse/0_data/models/warehouse_role_menu_access.dart';
+import 'package:production_system_online/features/warehouse/0_data/models/warehouse_role_summary.dart';
+import 'package:production_system_online/features/warehouse/0_data/models/warehouse_summary.dart';
+import 'package:production_system_online/features/warehouse/0_data/models/warehouse_user_summary.dart';
 class AuthPostLoginService {
   const AuthPostLoginService({
     required AuthLocalDataSource authLocalDataSource,
@@ -30,26 +23,17 @@ class AuthPostLoginService {
     required WarehouseRemoteDataSource warehouseRemoteDataSource,
     required AppSessionController sessionController,
     required RouteAccessService routeAccessService,
-    required ProductionOrderService productionOrderService,
-    required InventoryEnrollmentService inventoryEnrollmentService,
-    required WarehouseStorageService warehouseStorageService,
   }) : _authLocalDataSource = authLocalDataSource,
        _authRemoteDataSource = authRemoteDataSource,
        _warehouseRemoteDataSource = warehouseRemoteDataSource,
        _sessionController = sessionController,
-       _routeAccessService = routeAccessService,
-       _productionOrderService = productionOrderService,
-       _inventoryEnrollmentService = inventoryEnrollmentService,
-       _warehouseStorageService = warehouseStorageService;
+       _routeAccessService = routeAccessService;
 
   final AuthLocalDataSource _authLocalDataSource;
   final AuthRemoteDataSource _authRemoteDataSource;
   final WarehouseRemoteDataSource _warehouseRemoteDataSource;
   final AppSessionController _sessionController;
   final RouteAccessService _routeAccessService;
-  final ProductionOrderService _productionOrderService;
-  final InventoryEnrollmentService _inventoryEnrollmentService;
-  final WarehouseStorageService _warehouseStorageService;
 
   bool get hasActiveSession => _authRemoteDataSource.hasActiveSession;
   String? get currentAuthenticatedAccountId =>
@@ -65,7 +49,6 @@ class AuthPostLoginService {
       lastSyncAt: DateTime.now(),
     );
     _sessionController.clearSelectedWarehouse();
-    await _cacheCurrentSessionSnapshot();
 
     if (!profile.hasRequiredName) {
       _sessionController.setInitialLocation(AppRoutePaths.authCompleteProfile);
@@ -80,12 +63,9 @@ class AuthPostLoginService {
     if (!_authRemoteDataSource.hasActiveSession) {
       final bool restored = await _tryRestoreRememberedSession();
       if (!restored) {
-        final bool restoredOffline = await _tryRestoreOfflineSession();
-        if (!restoredOffline) {
-          _sessionController.clear();
-        }
-        return;
+        _sessionController.clear();
       }
+      return;
     }
 
     try {
@@ -102,7 +82,6 @@ class AuthPostLoginService {
         _sessionController.setInitialLocation(
           AppRoutePaths.authCompleteProfile,
         );
-        await _cacheCurrentSessionSnapshot();
         return;
       }
 
@@ -110,12 +89,8 @@ class AuthPostLoginService {
       _sessionController.setInitialLocation(
         AppRoutePaths.authWarehouseSelection,
       );
-      await _cacheCurrentSessionSnapshot();
     } catch (_) {
-      final bool restoredOffline = await _tryRestoreOfflineSession();
-      if (!restoredOffline) {
-        _sessionController.clear();
-      }
+      _sessionController.clear();
     }
   }
 
@@ -159,7 +134,6 @@ class AuthPostLoginService {
       lastSyncAt: DateTime.now(),
     );
     _sessionController.setInitialLocation(AppRoutePaths.authWarehouseSelection);
-    await _cacheCurrentSessionSnapshot();
     return profile;
   }
 
@@ -176,40 +150,8 @@ class AuthPostLoginService {
         isOfflineMode: false,
         lastSyncAt: DateTime.now(),
       );
-      _cacheCurrentSessionSnapshot();
       return warehouses;
     });
-  }
-
-  Future<List<OfflineCachedAccountSummary>> loadCachedAccounts() {
-    return _authLocalDataSource.loadCachedAccounts();
-  }
-
-  Future<bool> tryRestoreOfflineSessionForCredentials({
-    required String email,
-    required String password,
-  }) async {
-    final CachedAccount? account = await _authLocalDataSource
-        .loadCachedAccountByEmail(email);
-    if (account == null) {
-      return false;
-    }
-
-    final String? storedPassword = await _authLocalDataSource
-        .loadStoredPasswordForAccount(account.accountId);
-    if (storedPassword == null || storedPassword != password) {
-      return false;
-    }
-
-    final OfflineSessionSnapshot? snapshot = await _authLocalDataSource
-        .loadOfflineSessionSnapshot(account.accountId);
-    if (snapshot == null) {
-      return false;
-    }
-
-    _routeAccessService.clearRouteAccessCache();
-    _applyOfflineSnapshot(snapshot);
-    return true;
   }
 
   Future<void> cachePasswordForCurrentSession({
@@ -223,70 +165,6 @@ class AuthPostLoginService {
       email: email,
       password: password,
     );
-  }
-
-  Future<bool> hasPinForAccount(String accountId) {
-    return _authLocalDataSource.hasPinForAccount(accountId);
-  }
-
-  Future<void> savePinForAccount({
-    required String accountId,
-    required String pin,
-  }) {
-    return _authLocalDataSource.saveAccountPin(accountId: accountId, pin: pin);
-  }
-
-  Future<bool> signInWithCachedAccountPin({
-    required String accountId,
-    required String pin,
-  }) async {
-    final bool isPinValid = await _authLocalDataSource.verifyAccountPin(
-      accountId: accountId,
-      pin: pin,
-    );
-    if (!isPinValid) {
-      throw StateError('Invalid PIN for the selected account.');
-    }
-
-    final OfflineSessionSnapshot? snapshot = await _authLocalDataSource
-        .loadOfflineSessionSnapshot(accountId);
-    if (snapshot == null) {
-      throw StateError('No offline snapshot is available for this account.');
-    }
-
-    final String? email = snapshot.userProfile.email?.trim();
-    final String? password = await _authLocalDataSource
-        .loadStoredPasswordForAccount(accountId);
-
-    if (email != null &&
-        email.isNotEmpty &&
-        password != null &&
-        password.isNotEmpty) {
-      try {
-        await _authRemoteDataSource.signInWithPassword(
-          email: email,
-          password: password,
-        );
-        await resolveNextRouteAfterAuth();
-        return false;
-      } catch (_) {
-        // Fall through to offline restore when internet or auth is unavailable.
-      }
-    }
-
-    _routeAccessService.clearRouteAccessCache();
-    _applyOfflineSnapshot(snapshot);
-    return true;
-  }
-
-  Future<void> restoreOfflineAccount({required String accountId}) async {
-    final OfflineSessionSnapshot? snapshot = await _authLocalDataSource
-        .loadOfflineSessionSnapshot(accountId);
-    if (snapshot == null) {
-      throw StateError('No offline snapshot is available for this account.');
-    }
-    _routeAccessService.clearRouteAccessCache();
-    _applyOfflineSnapshot(snapshot);
   }
 
   Future<String?> tryEnterAssignedWarehouse() async {
@@ -501,11 +379,6 @@ class AuthPostLoginService {
         isOfflineMode: false,
         lastSyncAt: DateTime.now(),
       );
-      await _cacheCurrentSessionSnapshot();
-      debugPrint(
-        '[AuthPostLoginService] Auto sync disabled for warehouse selection '
-        'warehouseId=${warehouse.id}. Using local cache until manual sync.',
-      );
     } finally {
       if (!wasShowingOverlay) {
         _sessionController.setIsSwitchingWarehouse(false);
@@ -537,30 +410,12 @@ class AuthPostLoginService {
       _sessionController.setAllowedRouteLocations(<String>{});
       return <String>{};
     }
-    if (_sessionController.isOfflineMode) {
-      return _sessionController.allowedRouteLocations;
-    }
 
-    Map<String, AdminRouteAccessDto> accessByRoute;
-    try {
-      accessByRoute = await _routeAccessService.resolveAllowedRouteAccess(
-        warehouseId: effectiveWarehouseId,
-        force: force,
-      );
-    } catch (error) {
-      if (_looksLikeOfflineFailure(error)) {
-        _sessionController.setSessionStatus(
-          accountId:
-              _sessionController.activeAccountId ??
-              _sessionController.userProfile?.id ??
-              '',
-          isOfflineMode: true,
-          lastSyncAt: _sessionController.lastSyncAt,
+    final Map<String, AdminRouteAccessDto> accessByRoute =
+        await _routeAccessService.resolveAllowedRouteAccess(
+          warehouseId: effectiveWarehouseId,
+          force: force,
         );
-        return _sessionController.allowedRouteLocations;
-      }
-      rethrow;
-    }
     if (kDebugMode) {
       final List<MapEntry<String, AdminRouteAccessDto>> sortedEntries =
           accessByRoute.entries.toList()..sort(
@@ -601,71 +456,6 @@ class AuthPostLoginService {
       isOfflineMode: false,
       lastSyncAt: DateTime.now(),
     );
-    await _cacheCurrentSessionSnapshot();
     return allowedRoutes;
-  }
-
-  bool _looksLikeOfflineFailure(Object error) {
-    final String message = error.toString().toLowerCase();
-    return message.contains('failed host lookup') ||
-        message.contains('socketexception') ||
-        message.contains('authretryablefetchexception') ||
-        message.contains('network') ||
-        message.contains('connection');
-  }
-
-  Future<bool> _tryRestoreOfflineSession() async {
-    final OfflineSessionSnapshot? snapshot = await _authLocalDataSource
-        .loadLatestOfflineSessionSnapshot();
-    if (snapshot == null) {
-      return false;
-    }
-    _routeAccessService.clearRouteAccessCache();
-    _applyOfflineSnapshot(snapshot);
-    return true;
-  }
-
-  void _applyOfflineSnapshot(OfflineSessionSnapshot snapshot) {
-    _sessionController.setUserProfile(snapshot.userProfile);
-    _sessionController.setAvailableWarehouses(snapshot.availableWarehouses);
-    _sessionController.setRouteAccessByPath(snapshot.routeAccessByPath);
-    _sessionController.setAllowedRouteLocations(snapshot.allowedRouteLocations);
-    _sessionController.setSessionStatus(
-      accountId: snapshot.accountId,
-      isOfflineMode: true,
-      lastSyncAt: snapshot.lastSyncedAt,
-    );
-    if (snapshot.selectedWarehouse != null) {
-      _sessionController.setSelectedWarehouse(snapshot.selectedWarehouse!);
-      _sessionController.setInitialLocation(
-        AppRouter.resolveAccessibleShellLocation(
-          snapshot.allowedRouteLocations,
-          fallback: AppRoutePaths.authWarehouseSelection,
-        ),
-      );
-    } else {
-      _sessionController.clearSelectedWarehouse();
-      _sessionController.setInitialLocation(
-        AppRoutePaths.authWarehouseSelection,
-      );
-    }
-    if (!snapshot.userProfile.hasRequiredName) {
-      _sessionController.setInitialLocation(AppRoutePaths.authCompleteProfile);
-    }
-  }
-
-  Future<void> _cacheCurrentSessionSnapshot({DateTime? lastSyncedAt}) async {
-    final AuthUserProfile? userProfile = _sessionController.userProfile;
-    if (userProfile == null) {
-      return;
-    }
-
-    await _authLocalDataSource.cacheOfflineSessionSnapshot(
-      userProfile: userProfile,
-      availableWarehouses: _sessionController.availableWarehouses,
-      selectedWarehouse: _sessionController.selectedWarehouse,
-      routeAccessByPath: _sessionController.routeAccessByPath,
-      lastSyncedAt: lastSyncedAt ?? _sessionController.lastSyncAt,
-    );
   }
 }

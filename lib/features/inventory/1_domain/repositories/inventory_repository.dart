@@ -1,7 +1,7 @@
-import 'package:production_inventory_system/features/inventory/0_data/models/inventory_product.dart';
-import 'package:production_inventory_system/features/inventory/0_data/models/inventory_product_variant.dart';
-import 'package:production_inventory_system/features/inventory/0_data/models/inventory_product_variant_lookup.dart';
-import 'package:production_inventory_system/features/inventory/0_data/models/inventory_sku_location_snapshot.dart';
+import 'package:production_system_online/features/inventory/0_data/models/inventory_product.dart';
+import 'package:production_system_online/features/inventory/0_data/models/inventory_product_variant.dart';
+import 'package:production_system_online/features/inventory/0_data/models/inventory_product_variant_lookup.dart';
+import 'package:production_system_online/features/inventory/0_data/models/inventory_sku_location_snapshot.dart';
 
 abstract class InventoryRepository {
   Future<List<InventoryProduct>> fetchProducts({required String warehouseId});

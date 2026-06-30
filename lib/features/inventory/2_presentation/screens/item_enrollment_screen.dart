@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:production_inventory_system/app/state/app_session_controller.dart';
-import 'package:production_inventory_system/app/theme/app_theme.dart';
-import 'package:production_inventory_system/dependencies_injection.dart';
-import 'package:production_inventory_system/features/inventory/0_data/models/inventory_product.dart';
-import 'package:production_inventory_system/features/inventory/0_data/models/inventory_product_variant.dart';
-import 'package:production_inventory_system/features/inventory/1_domain/services/inventory_enrollment_service.dart';
+import 'package:production_system_online/app/state/app_session_controller.dart';
+import 'package:production_system_online/app/theme/app_theme.dart';
+import 'package:production_system_online/dependencies_injection.dart';
+import 'package:production_system_online/features/inventory/0_data/models/inventory_product.dart';
+import 'package:production_system_online/features/inventory/0_data/models/inventory_product_variant.dart';
+import 'package:production_system_online/features/inventory/1_domain/services/inventory_enrollment_service.dart';
 
 class ItemEnrollmentScreenProvider extends StatelessWidget {
   const ItemEnrollmentScreenProvider({super.key});

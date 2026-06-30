@@ -6,16 +6,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
-import 'package:production_inventory_system/app/state/app_session_controller.dart';
-import 'package:production_inventory_system/app/theme/app_colors.dart';
-import 'package:production_inventory_system/app/theme/app_theme.dart';
-import 'package:production_inventory_system/app/widgets/branded_loading_indicator.dart';
-import 'package:production_inventory_system/dependencies_injection.dart';
-import 'package:production_inventory_system/features/inventory/0_data/models/inventory_product_variant_lookup.dart';
-import 'package:production_inventory_system/features/inventory/1_domain/services/inventory_enrollment_service.dart';
-import 'package:production_inventory_system/features/warehouse/0_data/models/warehouse_storage_zone.dart';
-import 'package:production_inventory_system/features/warehouse/1_domain/services/warehouse_storage_service.dart';
-import 'package:production_inventory_system/features/warehouse/1_domain/warehouse_manual_add_rules.dart';
+import 'package:production_system_online/app/state/app_session_controller.dart';
+import 'package:production_system_online/app/theme/app_colors.dart';
+import 'package:production_system_online/app/theme/app_theme.dart';
+import 'package:production_system_online/app/widgets/branded_loading_indicator.dart';
+import 'package:production_system_online/dependencies_injection.dart';
+import 'package:production_system_online/features/inventory/0_data/models/inventory_product_variant_lookup.dart';
+import 'package:production_system_online/features/inventory/1_domain/services/inventory_enrollment_service.dart';
+import 'package:production_system_online/features/warehouse/0_data/models/warehouse_storage_zone.dart';
+import 'package:production_system_online/features/warehouse/1_domain/services/warehouse_storage_service.dart';
+import 'package:production_system_online/features/warehouse/1_domain/warehouse_manual_add_rules.dart';
 
 class WarehouseStorageZoneScreenProvider extends StatelessWidget {
   const WarehouseStorageZoneScreenProvider({required this.zoneType, super.key});

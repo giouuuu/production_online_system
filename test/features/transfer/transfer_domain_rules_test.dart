@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:production_inventory_system/features/transfer/1_domain/models/transfer_domain_rules.dart';
+import 'package:production_system_online/features/transfer/1_domain/models/transfer_domain_rules.dart';
 
 void main() {
   group('Transfer transition rules', () {

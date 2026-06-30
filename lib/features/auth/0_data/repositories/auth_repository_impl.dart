@@ -1,5 +1,5 @@
-import 'package:production_inventory_system/features/auth/0_data/data_sources/auth_remote_data_source.dart';
-import 'package:production_inventory_system/features/auth/1_domain/repositories/auth_repository.dart';
+import 'package:production_system_online/features/auth/0_data/data_sources/auth_remote_data_source.dart';
+import 'package:production_system_online/features/auth/1_domain/repositories/auth_repository.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
   const AuthRepositoryImpl({required AuthRemoteDataSource remoteDataSource})

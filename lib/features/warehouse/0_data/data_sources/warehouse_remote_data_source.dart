@@ -1,17 +1,17 @@
 import 'dart:developer' as developer;
 
-import 'package:production_inventory_system/features/auth/0_data/models/app_notification_summary.dart';
-import 'package:production_inventory_system/features/warehouse/0_data/models/app_menu_summary.dart';
-import 'package:production_inventory_system/features/warehouse/0_data/models/invitable_user_summary.dart';
-import 'package:production_inventory_system/features/warehouse/0_data/models/warehouse_dashboard_snapshot.dart';
-import 'package:production_inventory_system/features/warehouse/0_data/models/warehouse_line_job_record.dart';
-import 'package:production_inventory_system/features/warehouse/0_data/models/warehouse_production_stage_option.dart';
-import 'package:production_inventory_system/features/warehouse/0_data/models/warehouse_storage_zone.dart';
-import 'package:production_inventory_system/features/warehouse/0_data/models/warehouse_role_assignment_summary.dart';
-import 'package:production_inventory_system/features/warehouse/0_data/models/warehouse_role_menu_access.dart';
-import 'package:production_inventory_system/features/warehouse/0_data/models/warehouse_role_summary.dart';
-import 'package:production_inventory_system/features/warehouse/0_data/models/warehouse_summary.dart';
-import 'package:production_inventory_system/features/warehouse/0_data/models/warehouse_user_summary.dart';
+import 'package:production_system_online/features/auth/0_data/models/app_notification_summary.dart';
+import 'package:production_system_online/features/warehouse/0_data/models/app_menu_summary.dart';
+import 'package:production_system_online/features/warehouse/0_data/models/invitable_user_summary.dart';
+import 'package:production_system_online/features/warehouse/0_data/models/warehouse_dashboard_snapshot.dart';
+import 'package:production_system_online/features/warehouse/0_data/models/warehouse_line_job_record.dart';
+import 'package:production_system_online/features/warehouse/0_data/models/warehouse_production_stage_option.dart';
+import 'package:production_system_online/features/warehouse/0_data/models/warehouse_storage_zone.dart';
+import 'package:production_system_online/features/warehouse/0_data/models/warehouse_role_assignment_summary.dart';
+import 'package:production_system_online/features/warehouse/0_data/models/warehouse_role_menu_access.dart';
+import 'package:production_system_online/features/warehouse/0_data/models/warehouse_role_summary.dart';
+import 'package:production_system_online/features/warehouse/0_data/models/warehouse_summary.dart';
+import 'package:production_system_online/features/warehouse/0_data/models/warehouse_user_summary.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class WarehouseRemoteDataSource {
@@ -1664,5 +1664,114 @@ class WarehouseRemoteDataSource {
     }
 
     return user;
+  }
+
+  Future<List<WarehouseBinEventLogRecord>> fetchBinEventLog({
+    required String binId,
+    int limit = 50,
+  }) async {
+    final List<Map<String, dynamic>> rows = await _selectRows(
+      'warehouse_inventory_events',
+      columns:
+          'id, event_type, quantity, from_zone_type, from_label, to_zone_type, '
+          'to_label, product_variant_id, note, created_at',
+      apply: (dynamic query) => query
+          .or('from_bin_id.eq.$binId,to_bin_id.eq.$binId')
+          .order('created_at', ascending: false)
+          .limit(limit),
+    );
+
+    final Set<String> variantIds = rows
+        .map((Map<String, dynamic> row) => row['product_variant_id'] as String?)
+        .whereType<String>()
+        .where((String value) => value.isNotEmpty)
+        .toSet();
+    final Map<String, String> variantLabelsById = await _fetchVariantLabelsById(
+      variantIds.toList(),
+    );
+
+    return rows
+        .map(
+          (Map<String, dynamic> row) => WarehouseBinEventLogRecord(
+            id: row['id'] as String,
+            eventType: row['event_type'] as String? ?? '',
+            quantity: row['quantity'] as int? ?? 0,
+            fromZoneType: row['from_zone_type'] as String?,
+            fromLabel: row['from_label'] as String?,
+            toZoneType: row['to_zone_type'] as String?,
+            toLabel: row['to_label'] as String?,
+            productVariantLabel: row['product_variant_id'] == null
+                ? null
+                : variantLabelsById[row['product_variant_id'] as String],
+            note: row['note'] as String?,
+            createdAt: _parseDateTime(row['created_at']),
+          ),
+        )
+        .toList(growable: false);
+  }
+
+  Future<List<WarehouseBulkEntryRecord>> fetchBulkEntriesForBin({
+    required String binId,
+  }) async {
+    final List<Map<String, dynamic>> rows = await _selectRows(
+      'warehouse_bulk_entries',
+      columns:
+          'id, bulk_bin_id, product_variant_id, entry_code, quantity, status, created_at',
+      apply: (dynamic query) => query
+          .eq('bulk_bin_id', binId)
+          .neq('status', 'deleted')
+          .order('created_at', ascending: false),
+    );
+
+    final Set<String> variantIds = rows
+        .map((Map<String, dynamic> row) => row['product_variant_id'] as String?)
+        .whereType<String>()
+        .where((String value) => value.isNotEmpty)
+        .toSet();
+    final Map<String, String> variantLabelsById = await _fetchVariantLabelsById(
+      variantIds.toList(),
+    );
+    final Map<String, String> variantSkusById = await _fetchVariantSkusById(
+      variantIds.toList(),
+    );
+
+    return rows
+        .where((Map<String, dynamic> row) => (row['status'] as String? ?? 'active') == 'active')
+        .map(
+          (Map<String, dynamic> row) => WarehouseBulkEntryRecord(
+            id: row['id'] as String,
+            entryCode: row['entry_code'] as String? ?? 'Bulk Entry',
+            quantity: row['quantity'] as int? ?? 0,
+            status: row['status'] as String? ?? 'active',
+            productVariantId: row['product_variant_id'] as String? ?? '',
+            productVariantSku:
+                variantSkusById[row['product_variant_id'] as String? ?? ''],
+            productVariantLabel:
+                variantLabelsById[row['product_variant_id'] as String? ?? ''],
+            createdAt: _parseDateTime(row['created_at']),
+          ),
+        )
+        .toList(growable: false);
+  }
+
+  Future<Map<String, String>> _fetchVariantSkusById(
+    List<String> variantIds,
+  ) async {
+    if (variantIds.isEmpty) {
+      return <String, String>{};
+    }
+
+    final List<Map<String, dynamic>> response =
+        await _selectRowsByInFilterChunks(
+          'product_variants',
+          column: 'id',
+          values: variantIds,
+          columns: 'id, sku',
+        );
+
+    return <String, String>{
+      for (final Map<String, dynamic> row in response)
+        row['id'] as String: row['sku'] as String? ?? '',
+    };
   }
 }

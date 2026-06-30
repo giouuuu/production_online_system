@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:production_inventory_system/core/sync/production_inventory_sync_remote_data_source.dart';
+import 'package:production_system_online/core/sync/production_inventory_sync_remote_data_source.dart';
 
 void main() {
   group('collectPagedSyncRows', () {

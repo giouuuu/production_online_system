@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:production_inventory_system/dependencies_injection.dart';
-import 'package:production_inventory_system/features/production/2_presentation/bloc/production_stage_workspace_bloc.dart';
-import 'package:production_inventory_system/features/production/2_presentation/screens/production_stage_workspace_screen.dart';
+import 'package:production_system_online/dependencies_injection.dart';
+import 'package:production_system_online/features/production/2_presentation/bloc/production_stage_workspace_bloc.dart';
+import 'package:production_system_online/features/production/2_presentation/screens/production_stage_workspace_screen.dart';
 
 class PackingStageWorkspaceScreen extends StatelessWidget {
   const PackingStageWorkspaceScreen({super.key});

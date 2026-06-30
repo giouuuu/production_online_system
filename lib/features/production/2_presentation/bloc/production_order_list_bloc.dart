@@ -1,8 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/foundation.dart';
-import 'package:production_inventory_system/features/production/1_domain/use_cases/load_production_order_list.dart';
-import 'package:production_inventory_system/features/production/2_presentation/bloc/production_order_list_event.dart';
-import 'package:production_inventory_system/features/production/2_presentation/bloc/production_order_list_state.dart';
+import 'package:production_system_online/features/production/1_domain/use_cases/load_production_order_list.dart';
+import 'package:production_system_online/features/production/2_presentation/bloc/production_order_list_event.dart';
+import 'package:production_system_online/features/production/2_presentation/bloc/production_order_list_state.dart';
 
 class ProductionOrderListBloc
     extends Bloc<ProductionOrderListEvent, ProductionOrderListState> {
@@ -40,7 +40,9 @@ class ProductionOrderListBloc
       emit(
         state.copyWith(
           isLoading: false,
-          errorMessage: 'Unable to load production orders right now.',
+          errorMessage: error is StateError
+              ? error.message
+              : 'Unable to load production orders right now.',
         ),
       );
     }

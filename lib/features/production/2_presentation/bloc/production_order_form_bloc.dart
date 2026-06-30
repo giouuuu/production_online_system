@@ -1,11 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:production_inventory_system/core/rbac/route_access.dart';
-import 'package:production_inventory_system/features/production/1_domain/use_cases/check_production_order_number_exists.dart';
-import 'package:production_inventory_system/features/production/1_domain/use_cases/create_production_order.dart';
-import 'package:production_inventory_system/features/production/1_domain/use_cases/load_production_variant_options.dart';
-import 'package:production_inventory_system/features/production/2_presentation/bloc/production_order_form_event.dart';
-import 'package:production_inventory_system/features/production/2_presentation/bloc/production_order_form_state.dart';
+import 'package:production_system_online/core/rbac/route_access.dart';
+import 'package:production_system_online/features/production/1_domain/use_cases/check_production_order_number_exists.dart';
+import 'package:production_system_online/features/production/1_domain/use_cases/create_production_order.dart';
+import 'package:production_system_online/features/production/1_domain/use_cases/load_production_variant_options.dart';
+import 'package:production_system_online/features/production/2_presentation/bloc/production_order_form_event.dart';
+import 'package:production_system_online/features/production/2_presentation/bloc/production_order_form_state.dart';
 
 class ProductionOrderFormBloc
     extends Bloc<ProductionOrderFormEvent, ProductionOrderFormState> {
@@ -113,15 +113,20 @@ class ProductionOrderFormBloc
           clearSubmissionError: true,
         ),
       );
+    } on RouteAccessDeniedException catch (error) {
+      emit(state.copyWith(isSaving: false, submissionError: error.message));
     } catch (error, stackTrace) {
       debugPrint(
         '[ProductionOrderCreate][Form] create failed po=${event.input.poNumber} '
         'error=$error\n$stackTrace',
       );
+      final String message = error is StateError
+          ? error.message
+          : 'Unable to create production order right now.';
       emit(
         state.copyWith(
           isSaving: false,
-          submissionError: 'Unable to create production order right now.',
+          submissionError: message,
         ),
       );
     }

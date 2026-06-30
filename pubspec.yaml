@@ -1,4 +1,4 @@
-name: production_inventory_system
+name: production_system_online
 description: "A new Flutter project."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
@@ -34,10 +34,8 @@ dependencies:
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   android_id: ^0.5.1
-  connectivity_plus: ^6.1.5
   cupertino_icons: ^1.0.8
   crypto: ^3.0.6
-  drift: ^2.18.0
   flutter_bloc: ^8.1.6
   flutter_dotenv: ^5.1.0
   flutter_secure_storage: ^9.2.4
@@ -46,12 +44,9 @@ dependencies:
   path: ^1.9.0
   path_provider: ^2.1.4
   qr_flutter: ^4.1.0
-  sqlite3_flutter_libs: ^0.5.24
   supabase_flutter: ^2.8.1
 
 dev_dependencies:
-  build_runner: ^2.4.13
-  drift_dev: ^2.18.0
   flutter_test:
     sdk: flutter
 

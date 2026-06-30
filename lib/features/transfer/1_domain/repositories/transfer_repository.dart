@@ -1,5 +1,5 @@
-import 'package:production_inventory_system/features/transfer/0_data/models/transfer_models.dart';
-import 'package:production_inventory_system/features/warehouse/0_data/models/warehouse_summary.dart';
+import 'package:production_system_online/features/transfer/0_data/models/transfer_models.dart';
+import 'package:production_system_online/features/warehouse/0_data/models/warehouse_summary.dart';
 
 abstract interface class TransferRepository {
   Future<List<WarehouseSummary>> fetchWarehouses();

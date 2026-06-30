@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:production_inventory_system/core/shared/widgets/module_workspace_view.dart';
+import 'package:production_system_online/core/shared/widgets/module_workspace_view.dart';
 
 class FulfillmentWorkspaceScreenProvider extends StatelessWidget {
   const FulfillmentWorkspaceScreenProvider({

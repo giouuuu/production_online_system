@@ -1,21 +1,21 @@
-import 'package:production_inventory_system/features/production/0_data/models/production_order_detail.dart';
-import 'package:production_inventory_system/features/production/0_data/models/production_order_summary.dart';
-import 'package:production_inventory_system/features/production/0_data/models/production_order_upsert_input.dart';
-import 'package:production_inventory_system/features/production/0_data/models/production_cutting_job.dart';
-import 'package:production_inventory_system/features/production/0_data/models/production_item_timeline_event.dart';
-import 'package:production_inventory_system/features/production/0_data/models/production_item_stage_summary.dart';
-import 'package:production_inventory_system/features/production/0_data/models/production_line_assignment_payload.dart';
-import 'package:production_inventory_system/features/production/0_data/models/production_packing_temp_bin.dart';
-import 'package:production_inventory_system/features/production/0_data/models/production_rejected_item.dart';
-import 'package:production_inventory_system/features/production/0_data/models/production_stage_queue_item.dart';
-import 'package:production_inventory_system/features/production/0_data/models/production_stage_rejection_panel.dart';
-import 'package:production_inventory_system/features/production/0_data/models/production_sync_queue_entry.dart';
-import 'package:production_inventory_system/features/production/0_data/models/production_unit_item.dart';
-import 'package:production_inventory_system/features/production/0_data/models/warehouse_line_record.dart';
-import 'package:production_inventory_system/core/local/app_local_database.dart'
-    show WarehouseLine;
-import 'package:production_inventory_system/features/production/1_domain/entities/production_stage_board_snapshot.dart';
-import 'package:production_inventory_system/features/production/1_domain/repositories/production_order_repository.dart';
+import 'package:production_system_online/features/production/0_data/models/production_order_detail.dart';
+import 'package:production_system_online/features/production/0_data/models/production_order_summary.dart';
+import 'package:production_system_online/features/production/0_data/models/production_order_upsert_input.dart';
+import 'package:production_system_online/features/production/0_data/models/production_cutting_job.dart';
+import 'package:production_system_online/features/production/0_data/models/production_item_timeline_event.dart';
+import 'package:production_system_online/features/production/0_data/models/production_item_stage_summary.dart';
+import 'package:production_system_online/features/production/0_data/models/production_line_assignment_payload.dart';
+import 'package:production_system_online/features/production/0_data/models/production_packing_temp_bin.dart';
+import 'package:production_system_online/features/production/0_data/models/production_rejected_item.dart';
+import 'package:production_system_online/features/production/0_data/models/production_stage_queue_item.dart';
+import 'package:production_system_online/features/production/0_data/models/production_stage_rejection_panel.dart';
+import 'package:production_system_online/features/production/0_data/models/production_sync_queue_entry.dart';
+import 'package:production_system_online/features/production/0_data/models/production_unit_item.dart';
+import 'package:production_system_online/features/production/0_data/models/warehouse_line_record.dart';
+import 'package:production_system_online/features/production/0_data/models/production_product_stage_flow_option.dart';
+import 'package:production_system_online/features/production/0_data/models/warehouse_line.dart';
+import 'package:production_system_online/features/production/1_domain/entities/production_stage_board_snapshot.dart';
+import 'package:production_system_online/features/production/1_domain/repositories/production_order_repository.dart';
 
 class ProductionOrderService {
   const ProductionOrderService({required ProductionOrderRepository repository})
@@ -79,6 +79,18 @@ class ProductionOrderService {
     return _repository.fetchStageRejectionPanels(
       productVariantId: productVariantId,
     );
+  }
+
+  Future<List<ProductionProductStageFlowOption>> fetchProductStageFlowOptions({
+    required String productId,
+  }) {
+    return _repository.fetchProductStageFlowOptions(productId: productId);
+  }
+
+  Future<List<ProductionResizeVariantOption>> fetchActiveProductVariants({
+    required String productId,
+  }) {
+    return _repository.fetchActiveProductVariants(productId: productId);
   }
 
   Future<List<WarehouseLine>> fetchWarehouseLinesForStage({

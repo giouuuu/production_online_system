@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:production_inventory_system/app/theme/app_theme.dart';
-import 'package:production_inventory_system/app/config/app_router.dart';
-import 'package:production_inventory_system/dependencies_injection.dart';
-import 'package:production_inventory_system/features/auth/0_data/data_sources/auth_remote_data_source.dart';
-import 'package:production_inventory_system/features/auth/0_data/data_sources/auth_local_data_source.dart';
-import 'package:production_inventory_system/features/auth/0_data/models/remembered_auth_credentials.dart';
-import 'package:production_inventory_system/features/auth/2_presentation/bloc/auth_login_bloc.dart';
-import 'package:production_inventory_system/features/auth/2_presentation/bloc/auth_login_event.dart';
-import 'package:production_inventory_system/features/auth/2_presentation/bloc/auth_login_state.dart';
-import 'package:production_inventory_system/features/auth/2_presentation/utils/auth_post_login_navigation.dart';
-import 'package:production_inventory_system/features/auth/2_presentation/widgets/auth_login_form.dart';
+import 'package:production_system_online/app/theme/app_theme.dart';
+import 'package:production_system_online/app/config/app_router.dart';
+import 'package:production_system_online/dependencies_injection.dart';
+import 'package:production_system_online/features/auth/0_data/data_sources/auth_remote_data_source.dart';
+import 'package:production_system_online/features/auth/0_data/data_sources/auth_local_data_source.dart';
+import 'package:production_system_online/features/auth/0_data/models/remembered_auth_credentials.dart';
+import 'package:production_system_online/features/auth/2_presentation/bloc/auth_login_bloc.dart';
+import 'package:production_system_online/features/auth/2_presentation/bloc/auth_login_event.dart';
+import 'package:production_system_online/features/auth/2_presentation/bloc/auth_login_state.dart';
+import 'package:production_system_online/features/auth/2_presentation/utils/auth_post_login_navigation.dart';
+import 'package:production_system_online/features/auth/2_presentation/widgets/auth_login_form.dart';
 
 class AuthLoginScreenProvider extends StatelessWidget {
   const AuthLoginScreenProvider({required this.viewKey, super.key});

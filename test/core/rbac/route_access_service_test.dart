@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:production_inventory_system/core/rbac/admin_route_access_dto.dart';
-import 'package:production_inventory_system/core/rbac/route_access_service.dart';
+import 'package:production_system_online/core/rbac/admin_route_access_dto.dart';
+import 'package:production_system_online/core/rbac/route_access_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 void main() {

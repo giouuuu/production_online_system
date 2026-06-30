@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
-import 'package:production_inventory_system/features/production/0_data/models/production_stage_queue_item.dart';
-import 'package:production_inventory_system/features/production/0_data/models/warehouse_line_record.dart';
+import 'package:production_system_online/features/production/0_data/models/production_stage_queue_item.dart';
+import 'package:production_system_online/features/production/0_data/models/warehouse_line_record.dart';
 
 class WarehouseLineCandidate {
   const WarehouseLineCandidate({

@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:production_inventory_system/app/config/app_router.dart';
-import 'package:production_inventory_system/app/state/app_session_controller.dart';
-import 'package:production_inventory_system/app/theme/app_theme.dart';
-import 'package:production_inventory_system/app/widgets/branded_loading_indicator.dart';
-import 'package:production_inventory_system/core/rbac/admin_route_access_dto.dart';
-import 'package:production_inventory_system/core/rbac/route_access_service.dart';
-import 'package:production_inventory_system/dependencies_injection.dart';
-import 'package:production_inventory_system/features/auth/1_domain/services/auth_post_login_service.dart';
-import 'package:production_inventory_system/features/warehouse/0_data/models/app_menu_summary.dart';
-import 'package:production_inventory_system/features/warehouse/0_data/models/warehouse_role_assignment_summary.dart';
-import 'package:production_inventory_system/features/warehouse/0_data/models/warehouse_role_menu_access.dart';
-import 'package:production_inventory_system/features/warehouse/0_data/models/warehouse_role_summary.dart';
+import 'package:production_system_online/app/config/app_router.dart';
+import 'package:production_system_online/app/state/app_session_controller.dart';
+import 'package:production_system_online/app/theme/app_theme.dart';
+import 'package:production_system_online/app/widgets/branded_loading_indicator.dart';
+import 'package:production_system_online/core/rbac/admin_route_access_dto.dart';
+import 'package:production_system_online/core/rbac/route_access_service.dart';
+import 'package:production_system_online/dependencies_injection.dart';
+import 'package:production_system_online/features/auth/1_domain/services/auth_post_login_service.dart';
+import 'package:production_system_online/features/warehouse/0_data/models/app_menu_summary.dart';
+import 'package:production_system_online/features/warehouse/0_data/models/warehouse_role_assignment_summary.dart';
+import 'package:production_system_online/features/warehouse/0_data/models/warehouse_role_menu_access.dart';
+import 'package:production_system_online/features/warehouse/0_data/models/warehouse_role_summary.dart';
 
 class AdminRolesScreenProvider extends StatelessWidget {
   const AdminRolesScreenProvider({this.roleId, super.key});

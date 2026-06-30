@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:production_inventory_system/app/config/app_router.dart';
-import 'package:production_inventory_system/app/state/app_session_controller.dart';
-import 'package:production_inventory_system/app/theme/app_colors.dart';
-import 'package:production_inventory_system/app/theme/app_theme.dart';
-import 'package:production_inventory_system/dependencies_injection.dart';
-import 'package:production_inventory_system/features/production/1_domain/services/production_sync_coordinator.dart';
-import 'package:production_inventory_system/features/transfer/1_domain/services/transfer_sync_coordinator.dart';
+import 'package:production_system_online/app/config/app_router.dart';
+import 'package:production_system_online/app/state/app_session_controller.dart';
+import 'package:production_system_online/app/theme/app_colors.dart';
+import 'package:production_system_online/app/theme/app_theme.dart';
+import 'package:production_system_online/dependencies_injection.dart';
 
 class ProductionInventorySystemTheme extends InheritedWidget {
   const ProductionInventorySystemTheme({
@@ -49,22 +47,16 @@ class _ProductionInventorySystemAppState
   ThemeMode _themeMode = ThemeMode.dark;
   late final AppSessionController _sessionController;
   late final RouterConfig<Object> _routerConfig;
-  late final ProductionSyncCoordinator _productionSyncCoordinator;
-  late final TransferSyncCoordinator _transferSyncCoordinator;
 
   @override
   void initState() {
     super.initState();
     _sessionController = getIt<AppSessionController>();
     _routerConfig = AppRouter.createRouter(_sessionController);
-    _productionSyncCoordinator = getIt<ProductionSyncCoordinator>()..start();
-    _transferSyncCoordinator = getIt<TransferSyncCoordinator>()..start();
   }
 
   @override
   void dispose() {
-    _transferSyncCoordinator.dispose();
-    _productionSyncCoordinator.dispose();
     super.dispose();
   }
 

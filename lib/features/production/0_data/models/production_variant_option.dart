@@ -1,4 +1,4 @@
-import 'package:production_inventory_system/features/inventory/0_data/models/inventory_product_variant_lookup.dart';
+import 'package:production_system_online/features/inventory/0_data/models/inventory_product_variant_lookup.dart';
 
 class ProductionVariantOption {
   const ProductionVariantOption({

@@ -1,4 +1,4 @@
-import 'package:production_inventory_system/features/production/0_data/models/production_order_upsert_input.dart';
+import 'package:production_system_online/features/production/0_data/models/production_order_upsert_input.dart';
 
 class ProductionOrderFormEvent {
   const ProductionOrderFormEvent._();

@@ -1,33 +1,20 @@
-import 'package:production_inventory_system/features/warehouse/0_data/data_sources/warehouse_local_data_source.dart';
-import 'package:production_inventory_system/features/warehouse/0_data/data_sources/warehouse_remote_data_source.dart';
-import 'package:production_inventory_system/features/warehouse/0_data/models/warehouse_storage_zone.dart';
+import 'package:production_system_online/features/warehouse/0_data/data_sources/warehouse_remote_data_source.dart';
+import 'package:production_system_online/features/warehouse/0_data/models/warehouse_storage_zone.dart';
 
 class WarehouseStorageService {
   const WarehouseStorageService({
-    required WarehouseLocalDataSource localDataSource,
     required WarehouseRemoteDataSource remoteDataSource,
-  }) : _localDataSource = localDataSource,
-       _remoteDataSource = remoteDataSource;
+  }) : _remoteDataSource = remoteDataSource;
 
-  final WarehouseLocalDataSource _localDataSource;
   final WarehouseRemoteDataSource _remoteDataSource;
 
   Future<List<WarehouseStorageZoneGroupRecord>> fetchStorageZoneGroups({
     required String warehouseId,
     List<WarehouseZoneType>? zoneTypes,
-  }) async {
-    final List<WarehouseZoneType> requestedZoneTypes =
-        (zoneTypes == null || zoneTypes.isEmpty)
-        ? const <WarehouseZoneType>[
-            WarehouseZoneType.openBin,
-            WarehouseZoneType.pickZone,
-            WarehouseZoneType.bulkZone,
-          ]
-        : zoneTypes;
-
-    return _localDataSource.fetchStorageZoneGroups(
+  }) {
+    return _remoteDataSource.fetchStorageZoneGroups(
       warehouseId: warehouseId,
-      zoneTypes: requestedZoneTypes,
+      zoneTypes: zoneTypes,
     );
   }
 
@@ -35,13 +22,13 @@ class WarehouseStorageService {
     required String binId,
     int limit = 50,
   }) {
-    return _localDataSource.fetchBinEventLog(binId: binId, limit: limit);
+    return _remoteDataSource.fetchBinEventLog(binId: binId, limit: limit);
   }
 
   Future<List<WarehouseBulkEntryRecord>> fetchBulkEntriesForBin({
     required String binId,
   }) {
-    return _localDataSource.fetchBulkEntriesForBin(binId: binId);
+    return _remoteDataSource.fetchBulkEntriesForBin(binId: binId);
   }
 
   Future<void> createStorageZoneGroup({
@@ -53,8 +40,7 @@ class WarehouseStorageService {
     required int columnsCount,
     required String? labelPrefix,
   }) {
-    return _localDataSource.createStorageZoneGroup(
-      accountId: accountId,
+    return _remoteDataSource.createStorageZoneGroup(
       warehouseId: warehouseId,
       zoneType: zoneType,
       name: name,
@@ -73,7 +59,7 @@ class WarehouseStorageService {
     required int columnsCount,
     required String? labelPrefix,
   }) {
-    return _localDataSource.updateStorageZoneGroup(
+    return _remoteDataSource.updateStorageZoneGroup(
       groupId: groupId,
       warehouseId: warehouseId,
       zoneType: zoneType,
@@ -90,10 +76,8 @@ class WarehouseStorageService {
     required String binId,
     required int maxItemCount,
     required String? note,
-  }) async {
-    await _localDataSource.queueUpdateStorageBin(
-      accountId: accountId,
-      warehouseId: warehouseId,
+  }) {
+    return _remoteDataSource.updateStorageBin(
       binId: binId,
       maxItemCount: maxItemCount,
       note: note,
@@ -105,10 +89,8 @@ class WarehouseStorageService {
     required String warehouseId,
     required String binId,
     required String productVariantId,
-  }) async {
-    await _localDataSource.queueAssignPickZoneVariant(
-      accountId: accountId,
-      warehouseId: warehouseId,
+  }) {
+    return _remoteDataSource.assignPickZoneVariant(
       binId: binId,
       productVariantId: productVariantId,
     );
@@ -119,10 +101,8 @@ class WarehouseStorageService {
     required String warehouseId,
     required String sourceBinId,
     required String targetBinId,
-  }) async {
-    await _localDataSource.queueMoveOpenBinToBulkZone(
-      accountId: accountId,
-      warehouseId: warehouseId,
+  }) {
+    return _remoteDataSource.moveOpenBinToBulkZone(
       sourceBinId: sourceBinId,
       targetBinId: targetBinId,
     );
@@ -133,10 +113,8 @@ class WarehouseStorageService {
     required String warehouseId,
     required String pickBinId,
     required String bulkEntryId,
-  }) async {
-    await _localDataSource.queueReplenishPickZoneFromBulk(
-      accountId: accountId,
-      warehouseId: warehouseId,
+  }) {
+    return _remoteDataSource.replenishPickZoneFromBulk(
       pickBinId: pickBinId,
       bulkEntryId: bulkEntryId,
     );
@@ -149,16 +127,13 @@ class WarehouseStorageService {
     required String productVariantId,
     required int quantity,
     required String? note,
-  }) async {
-    await _localDataSource.queueManualAddProductionItems(
-      accountId: accountId,
-      warehouseId: warehouseId,
+  }) {
+    return _remoteDataSource.manualAddProductionItems(
       binId: binId,
       productVariantId: productVariantId,
       quantity: quantity,
       note: note,
     );
-    return 'Saved locally. This manual add will only sync when device sync is triggered.';
   }
 
   Future<String> manualAddBulkEntries({
@@ -166,24 +141,14 @@ class WarehouseStorageService {
     required String warehouseId,
     required String binId,
     required List<Map<String, dynamic>> entries,
-  }) async {
-    await _localDataSource.queueManualAddBulkEntries(
-      accountId: accountId,
-      warehouseId: warehouseId,
+  }) {
+    return _remoteDataSource.manualAddBulkEntries(
       binId: binId,
       entries: entries,
     );
-    return 'Saved locally. This bulk add will only sync when device sync is triggered.';
   }
 
-  Future<void> syncPendingActions({required String warehouseId}) {
-    return _localDataSource.syncPendingActions(
-      warehouseId: warehouseId,
-      remoteDataSource: _remoteDataSource,
-    );
-  }
+  Future<void> syncPendingActions({required String warehouseId}) async {}
 
-  Future<int> countPendingActions({required String warehouseId}) {
-    return _localDataSource.countPendingActionsForWarehouse(warehouseId);
-  }
+  Future<int> countPendingActions({required String warehouseId}) async => 0;
 }

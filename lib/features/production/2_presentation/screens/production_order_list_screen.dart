@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:production_inventory_system/app/config/app_router.dart';
-import 'package:production_inventory_system/app/state/app_session_controller.dart';
-import 'package:production_inventory_system/app/theme/app_theme.dart';
-import 'package:production_inventory_system/app/widgets/branded_loading_indicator.dart';
-import 'package:production_inventory_system/core/rbac/route_access.dart';
-import 'package:production_inventory_system/core/rbac/route_access_service.dart';
-import 'package:production_inventory_system/dependencies_injection.dart';
-import 'package:production_inventory_system/features/production/0_data/models/production_order_detail.dart';
-import 'package:production_inventory_system/features/production/2_presentation/bloc/production_order_list_bloc.dart';
-import 'package:production_inventory_system/features/production/2_presentation/bloc/production_order_list_event.dart';
-import 'package:production_inventory_system/features/production/2_presentation/bloc/production_order_list_state.dart';
+import 'package:production_system_online/app/config/app_router.dart';
+import 'package:production_system_online/app/state/app_session_controller.dart';
+import 'package:production_system_online/app/theme/app_theme.dart';
+import 'package:production_system_online/app/widgets/branded_loading_indicator.dart';
+import 'package:production_system_online/core/rbac/route_access.dart';
+import 'package:production_system_online/core/rbac/route_access_service.dart';
+import 'package:production_system_online/dependencies_injection.dart';
+import 'package:production_system_online/features/production/0_data/models/production_order_detail.dart';
+import 'package:production_system_online/features/production/2_presentation/bloc/production_order_list_bloc.dart';
+import 'package:production_system_online/features/production/2_presentation/bloc/production_order_list_event.dart';
+import 'package:production_system_online/features/production/2_presentation/bloc/production_order_list_state.dart';
 
 class ProductionOrderListScreenProvider extends StatelessWidget {
   const ProductionOrderListScreenProvider({super.key});
@@ -35,6 +35,7 @@ class ProductionOrderListScreen extends StatefulWidget {
 
 class _ProductionOrderListScreenState extends State<ProductionOrderListScreen> {
   String? _lastWarehouseId;
+  int _lastProductionRefreshToken = 0;
   String? _selectedOrderId;
   String _searchQuery = '';
   RouteAccess _access = const RouteAccess.none();
@@ -44,15 +45,23 @@ class _ProductionOrderListScreenState extends State<ProductionOrderListScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
 
-    final String? warehouseId = AppSessionScope.of(
-      context,
-    ).selectedWarehouse?.id;
-    if (_lastWarehouseId == warehouseId) {
+    final AppSessionController session = AppSessionScope.of(context);
+    final String? warehouseId = session.selectedWarehouse?.id;
+    final int refreshToken = session.productionRefreshToken;
+
+    if (_lastWarehouseId != warehouseId) {
+      _lastWarehouseId = warehouseId;
+      _lastProductionRefreshToken = refreshToken;
+      _loadAccessAndOrders(warehouseId);
       return;
     }
 
-    _lastWarehouseId = warehouseId;
-    _loadAccessAndOrders(warehouseId);
+    if (_lastProductionRefreshToken != refreshToken) {
+      _lastProductionRefreshToken = refreshToken;
+      if (warehouseId != null && _access.canView) {
+        _loadOrders();
+      }
+    }
   }
 
   Future<void> _loadAccessAndOrders(String? warehouseId) async {

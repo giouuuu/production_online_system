@@ -1,16 +1,15 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:production_inventory_system/app/state/app_session_controller.dart';
-import 'package:production_inventory_system/app/theme/app_theme.dart';
-import 'package:production_inventory_system/app/widgets/branded_loading_indicator.dart';
-import 'package:production_inventory_system/core/local/app_local_database.dart'
-    hide Color, Colors;
-import 'package:production_inventory_system/dependencies_injection.dart';
-import 'package:production_inventory_system/features/production/0_data/models/production_item_timeline_event.dart';
-import 'package:production_inventory_system/features/production/0_data/models/production_rejected_item.dart';
-import 'package:production_inventory_system/features/production/0_data/models/production_stage_rejection_panel.dart';
-import 'package:production_inventory_system/features/production/1_domain/services/production_order_service.dart';
+import 'package:production_system_online/app/state/app_session_controller.dart';
+import 'package:production_system_online/app/theme/app_theme.dart';
+import 'package:production_system_online/app/widgets/branded_loading_indicator.dart';
+import 'package:production_system_online/features/production/0_data/models/production_product_stage_flow_option.dart';
+import 'package:production_system_online/dependencies_injection.dart';
+import 'package:production_system_online/features/production/0_data/models/production_item_timeline_event.dart';
+import 'package:production_system_online/features/production/0_data/models/production_rejected_item.dart';
+import 'package:production_system_online/features/production/0_data/models/production_stage_rejection_panel.dart';
+import 'package:production_system_online/features/production/1_domain/services/production_order_service.dart';
 
 class ProductionRejectedScreenProvider extends StatelessWidget {
   const ProductionRejectedScreenProvider({super.key});
@@ -1263,7 +1262,6 @@ class _CombineRejectedItemsDialog extends StatefulWidget {
 class _CombineRejectedItemsDialogState
     extends State<_CombineRejectedItemsDialog> {
   late final ProductionOrderService _productionOrderService;
-  late final AppLocalDatabase _database;
   late final TextEditingController _searchController;
   bool _isLoading = true;
   bool _isSubmitting = false;
@@ -1280,7 +1278,6 @@ class _CombineRejectedItemsDialogState
   void initState() {
     super.initState();
     _productionOrderService = getIt<ProductionOrderService>();
-    _database = getIt<AppLocalDatabase>();
     _searchController = TextEditingController();
     _loadDialogData();
   }
@@ -1456,34 +1453,12 @@ class _CombineRejectedItemsDialogState
   Future<List<_ProductStageFlowOption>> _loadStageOptions({
     required String productId,
   }) async {
-    final List<ProductProductionStage> flows =
-        await (_database.select(_database.productProductionStages)..where(
-              ($ProductProductionStagesTable table) =>
-                  table.productId.equals(productId),
-            ))
-            .get();
-    flows.sort(
-      (ProductProductionStage left, ProductProductionStage right) =>
-          left.sortOrder.compareTo(right.sortOrder),
-    );
-    final Set<String> stageIds = flows
-        .map((ProductProductionStage row) => row.stageId)
-        .toSet();
-    final List<ProductionStage> stages = stageIds.isEmpty
-        ? const <ProductionStage>[]
-        : await (_database.select(_database.productionStages)..where(
-                ($ProductionStagesTable table) => table.id.isIn(stageIds),
-              ))
-            .get();
-    final Map<String, ProductionStage> stagesById = <String, ProductionStage>{
-      for (final ProductionStage row in stages) row.id: row,
-    };
-    return flows
-        .map(
-          (ProductProductionStage row) =>
-              _ProductStageFlowOption.fromLocalRow(row, stagesById[row.stageId]),
-        )
-        .where((_ProductStageFlowOption option) => option.isActive)
+    final List<ProductionProductStageFlowOption> options =
+        await _productionOrderService.fetchProductStageFlowOptions(
+          productId: productId,
+        );
+    return options
+        .map(_ProductStageFlowOption.fromRemote)
         .toList(growable: false);
   }
 
@@ -2417,7 +2392,6 @@ class _ResizeRejectedItemDialogState extends State<_ResizeRejectedItemDialog> {
     'XXXXL',
   ];
 
-  late final AppLocalDatabase _database;
   late final ProductionOrderService _productionOrderService;
   bool _isLoading = true;
   bool _isSubmitting = false;
@@ -2431,7 +2405,6 @@ class _ResizeRejectedItemDialogState extends State<_ResizeRejectedItemDialog> {
   @override
   void initState() {
     super.initState();
-    _database = getIt<AppLocalDatabase>();
     _productionOrderService = getIt<ProductionOrderService>();
     _loadOptions();
   }
@@ -2514,26 +2487,24 @@ class _ResizeRejectedItemDialogState extends State<_ResizeRejectedItemDialog> {
     required String sourceVariantId,
     required int currentSizeRank,
   }) async {
-    final ProductVariant? sourceVariant =
-        await (_database.select(_database.productVariants)..where(
-              ($ProductVariantsTable table) => table.id.equals(sourceVariantId),
-            ))
-            .getSingleOrNull();
+    final List<ProductionResizeVariantOption> variants =
+        await _productionOrderService.fetchActiveProductVariants(
+          productId: productId,
+        );
+    final ProductionResizeVariantOption? sourceVariant = variants
+        .cast<ProductionResizeVariantOption?>()
+        .firstWhere(
+          (ProductionResizeVariantOption? option) =>
+              option?.id == sourceVariantId,
+          orElse: () => null,
+        );
     if (sourceVariant == null) {
-      throw StateError('The current product variant is not available offline.');
+      throw StateError('The current product variant is not available.');
     }
 
     final String sourceColor = sourceVariant.color.trim().toLowerCase();
-    final List<ProductVariant> rows =
-        await (_database.select(_database.productVariants)..where(
-              ($ProductVariantsTable table) => table.productId.equals(productId),
-            ))
-            .get();
-    rows.removeWhere((ProductVariant row) => !row.isActive);
-    rows.sort((ProductVariant left, ProductVariant right) => left.sku.compareTo(right.sku));
-
-    return rows
-        .map(_ResizeVariantOption.fromLocalRow)
+    return variants
+        .map(_ResizeVariantOption.fromRemote)
         .where((_ResizeVariantOption option) {
           if (option.id == sourceVariantId) {
             return false;
@@ -2552,34 +2523,12 @@ class _ResizeRejectedItemDialogState extends State<_ResizeRejectedItemDialog> {
   Future<List<_ProductStageFlowOption>> _loadStageOptions({
     required String productId,
   }) async {
-    final List<ProductProductionStage> flows =
-        await (_database.select(_database.productProductionStages)..where(
-              ($ProductProductionStagesTable table) =>
-                  table.productId.equals(productId),
-            ))
-            .get();
-    flows.sort(
-      (ProductProductionStage left, ProductProductionStage right) =>
-          left.sortOrder.compareTo(right.sortOrder),
-    );
-    final Set<String> stageIds = flows
-        .map((ProductProductionStage row) => row.stageId)
-        .toSet();
-    final List<ProductionStage> stages = stageIds.isEmpty
-        ? const <ProductionStage>[]
-        : await (_database.select(_database.productionStages)..where(
-                ($ProductionStagesTable table) => table.id.isIn(stageIds),
-              ))
-            .get();
-    final Map<String, ProductionStage> stagesById = <String, ProductionStage>{
-      for (final ProductionStage row in stages) row.id: row,
-    };
-    return flows
-        .map(
-          (ProductProductionStage row) =>
-              _ProductStageFlowOption.fromLocalRow(row, stagesById[row.stageId]),
-        )
-        .where((_ProductStageFlowOption option) => option.isActive)
+    final List<ProductionProductStageFlowOption> options =
+        await _productionOrderService.fetchProductStageFlowOptions(
+          productId: productId,
+        );
+    return options
+        .map(_ProductStageFlowOption.fromRemote)
         .toList(growable: false);
   }
 
@@ -3073,7 +3022,6 @@ class _RecutRejectedItemDialog extends StatefulWidget {
 }
 
 class _RecutRejectedItemDialogState extends State<_RecutRejectedItemDialog> {
-  late final AppLocalDatabase _database;
   late final ProductionOrderService _productionOrderService;
   bool _isLoading = true;
   bool _isSubmitting = false;
@@ -3085,7 +3033,6 @@ class _RecutRejectedItemDialogState extends State<_RecutRejectedItemDialog> {
   @override
   void initState() {
     super.initState();
-    _database = getIt<AppLocalDatabase>();
     _productionOrderService = getIt<ProductionOrderService>();
     _loadStageOptions();
   }
@@ -3101,34 +3048,12 @@ class _RecutRejectedItemDialogState extends State<_RecutRejectedItemDialog> {
     }
 
     try {
-      final List<ProductProductionStage> flows =
-          await (_database.select(_database.productProductionStages)..where(
-                ($ProductProductionStagesTable table) =>
-                    table.productId.equals(productId),
-              ))
-              .get();
-      flows.sort(
-        (ProductProductionStage left, ProductProductionStage right) =>
-            left.sortOrder.compareTo(right.sortOrder),
-      );
-      final Set<String> stageIds = flows
-          .map((ProductProductionStage row) => row.stageId)
-          .toSet();
-      final List<ProductionStage> stageRows = stageIds.isEmpty
-          ? const <ProductionStage>[]
-          : await (_database.select(_database.productionStages)..where(
-                  ($ProductionStagesTable table) => table.id.isIn(stageIds),
-                ))
-              .get();
-      final Map<String, ProductionStage> stagesById = <String, ProductionStage>{
-        for (final ProductionStage row in stageRows) row.id: row,
-      };
-      final List<_ProductStageFlowOption> stages = flows
-          .map(
-            (ProductProductionStage row) =>
-                _ProductStageFlowOption.fromLocalRow(row, stagesById[row.stageId]),
-          )
-          .where((_ProductStageFlowOption option) => option.isActive)
+      final List<ProductionProductStageFlowOption> remoteStages =
+          await _productionOrderService.fetchProductStageFlowOptions(
+            productId: productId,
+          );
+      final List<_ProductStageFlowOption> stages = remoteStages
+          .map(_ProductStageFlowOption.fromRemote)
           .toList(growable: false);
 
       if (!mounted) {
@@ -3918,13 +3843,13 @@ class _ResizeVariantOption {
     return sku.trim().isEmpty ? sizeLabel : '$sizeLabel • $sku';
   }
 
-  factory _ResizeVariantOption.fromLocalRow(ProductVariant row) {
+  factory _ResizeVariantOption.fromRemote(ProductionResizeVariantOption option) {
     return _ResizeVariantOption(
-      id: row.id,
-      sku: row.sku,
-      color: row.color,
-      sizePrefix: row.size,
-      sizeName: row.size,
+      id: option.id,
+      sku: option.sku,
+      color: option.color,
+      sizePrefix: option.sizePrefix,
+      sizeName: option.sizeName,
     );
   }
 }
@@ -3946,17 +3871,16 @@ class _ProductStageFlowOption {
   final bool isRequired;
   final bool isActive;
 
-  factory _ProductStageFlowOption.fromLocalRow(
-    ProductProductionStage row,
-    ProductionStage? stage,
+  factory _ProductStageFlowOption.fromRemote(
+    ProductionProductStageFlowOption option,
   ) {
     return _ProductStageFlowOption(
-      id: row.stageId,
-      code: stage?.code ?? '',
-      name: stage?.name ?? 'Stage',
-      sortOrder: row.sortOrder,
-      isRequired: row.isRequired,
-      isActive: stage?.isActive ?? false,
+      id: option.id,
+      code: option.code,
+      name: option.name,
+      sortOrder: option.sortOrder,
+      isRequired: option.isRequired,
+      isActive: option.isActive,
     );
   }
 }

@@ -1,5 +1,5 @@
-import 'package:production_inventory_system/features/production/1_domain/entities/production_stage_board_snapshot.dart';
-import 'package:production_inventory_system/features/production/1_domain/repositories/production_order_repository.dart';
+import 'package:production_system_online/features/production/1_domain/entities/production_stage_board_snapshot.dart';
+import 'package:production_system_online/features/production/1_domain/repositories/production_order_repository.dart';
 
 class LoadProductionStageBoard {
   const LoadProductionStageBoard({

@@ -1,4 +1,4 @@
-part of 'package:production_inventory_system/features/production/2_presentation/screens/production_stage_workspace_screen.dart';
+part of 'package:production_system_online/features/production/2_presentation/screens/production_stage_workspace_screen.dart';
 
 extension _StageWorkspaceQueueLogic on _ProductionStageWorkspaceScreenState {
   bool _usesSummaryFirstWorkspaceFlow() {

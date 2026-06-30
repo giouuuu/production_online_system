@@ -1,22 +1,22 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/foundation.dart';
-import 'package:production_inventory_system/features/production/1_domain/use_cases/assign_order_lines_to_stage.dart';
-import 'package:production_inventory_system/features/production/1_domain/use_cases/assign_order_to_stage.dart';
-import 'package:production_inventory_system/features/production/1_domain/use_cases/assign_warehouse_line_to_detail.dart';
-import 'package:production_inventory_system/features/production/1_domain/use_cases/complete_redo_production_item.dart';
-import 'package:production_inventory_system/features/production/1_domain/use_cases/complete_order_lines_stage.dart';
-import 'package:production_inventory_system/features/production/1_domain/use_cases/complete_order_stage.dart';
-import 'package:production_inventory_system/features/production/1_domain/use_cases/hold_production_item.dart';
-import 'package:production_inventory_system/features/production/1_domain/use_cases/inspect_production_qc_item.dart';
-import 'package:production_inventory_system/features/production/1_domain/use_cases/load_production_stage_board.dart';
-import 'package:production_inventory_system/features/production/1_domain/use_cases/pack_production_item_into_open_bin.dart';
-import 'package:production_inventory_system/features/production/1_domain/use_cases/pass_remaining_qc_stage.dart';
-import 'package:production_inventory_system/features/production/1_domain/use_cases/reject_production_stage_item.dart';
-import 'package:production_inventory_system/features/production/1_domain/use_cases/release_warehouse_line_from_detail.dart';
-import 'package:production_inventory_system/features/production/1_domain/use_cases/resolve_held_item.dart';
-import 'package:production_inventory_system/features/production/1_domain/use_cases/send_production_item_to_stain.dart';
-import 'package:production_inventory_system/features/production/2_presentation/bloc/production_stage_workspace_event.dart';
-import 'package:production_inventory_system/features/production/2_presentation/bloc/production_stage_workspace_state.dart';
+import 'package:production_system_online/features/production/1_domain/use_cases/assign_order_lines_to_stage.dart';
+import 'package:production_system_online/features/production/1_domain/use_cases/assign_order_to_stage.dart';
+import 'package:production_system_online/features/production/1_domain/use_cases/assign_warehouse_line_to_detail.dart';
+import 'package:production_system_online/features/production/1_domain/use_cases/complete_redo_production_item.dart';
+import 'package:production_system_online/features/production/1_domain/use_cases/complete_order_lines_stage.dart';
+import 'package:production_system_online/features/production/1_domain/use_cases/complete_order_stage.dart';
+import 'package:production_system_online/features/production/1_domain/use_cases/hold_production_item.dart';
+import 'package:production_system_online/features/production/1_domain/use_cases/inspect_production_qc_item.dart';
+import 'package:production_system_online/features/production/1_domain/use_cases/load_production_stage_board.dart';
+import 'package:production_system_online/features/production/1_domain/use_cases/pack_production_item_into_open_bin.dart';
+import 'package:production_system_online/features/production/1_domain/use_cases/pass_remaining_qc_stage.dart';
+import 'package:production_system_online/features/production/1_domain/use_cases/reject_production_stage_item.dart';
+import 'package:production_system_online/features/production/1_domain/use_cases/release_warehouse_line_from_detail.dart';
+import 'package:production_system_online/features/production/1_domain/use_cases/resolve_held_item.dart';
+import 'package:production_system_online/features/production/1_domain/use_cases/send_production_item_to_stain.dart';
+import 'package:production_system_online/features/production/2_presentation/bloc/production_stage_workspace_event.dart';
+import 'package:production_system_online/features/production/2_presentation/bloc/production_stage_workspace_state.dart';
 
 class ProductionStageWorkspaceBloc
     extends Bloc<ProductionStageWorkspaceEvent, ProductionStageWorkspaceState> {
@@ -111,11 +111,11 @@ class ProductionStageWorkspaceBloc
           clearFeedbackMessage: true,
         ),
       );
-    } catch (_) {
+    } catch (error) {
       emit(
         state.copyWith(
           isLoading: false,
-          loadError: 'Unable to load stage assignments right now.',
+          loadError: _messageForError(error),
         ),
       );
     }

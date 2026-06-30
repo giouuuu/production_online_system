@@ -4,15 +4,15 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
-import 'package:production_inventory_system/app/config/app_router.dart';
-import 'package:production_inventory_system/app/state/app_session_controller.dart';
-import 'package:production_inventory_system/app/theme/app_theme.dart';
-import 'package:production_inventory_system/dependencies_injection.dart';
-import 'package:production_inventory_system/features/auth/0_data/data_sources/auth_remote_data_source.dart';
-import 'package:production_inventory_system/features/auth/1_domain/services/auth_post_login_service.dart';
-import 'package:production_inventory_system/features/auth/1_domain/use_cases/save_current_device.dart';
-import 'package:production_inventory_system/features/warehouse/0_data/models/warehouse_summary.dart';
-import 'package:production_inventory_system/features/warehouse/0_data/data_sources/warehouse_remote_data_source.dart';
+import 'package:production_system_online/app/config/app_router.dart';
+import 'package:production_system_online/app/state/app_session_controller.dart';
+import 'package:production_system_online/app/theme/app_theme.dart';
+import 'package:production_system_online/dependencies_injection.dart';
+import 'package:production_system_online/features/auth/0_data/data_sources/auth_remote_data_source.dart';
+import 'package:production_system_online/features/auth/1_domain/services/auth_post_login_service.dart';
+import 'package:production_system_online/features/auth/1_domain/use_cases/save_current_device.dart';
+import 'package:production_system_online/features/warehouse/0_data/models/warehouse_summary.dart';
+import 'package:production_system_online/features/warehouse/0_data/data_sources/warehouse_remote_data_source.dart';
 
 class AuthWarehouseSelectionScreenProvider extends StatelessWidget {
   const AuthWarehouseSelectionScreenProvider({super.key});

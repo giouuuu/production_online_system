@@ -1,5 +1,6 @@
-import 'package:production_inventory_system/features/transfer/0_data/models/transfer_models.dart';
-import 'package:production_inventory_system/features/warehouse/0_data/models/warehouse_summary.dart';
+import 'package:production_system_online/features/transfer/1_domain/models/transfer_domain_rules.dart';
+import 'package:production_system_online/features/transfer/0_data/models/transfer_models.dart';
+import 'package:production_system_online/features/warehouse/0_data/models/warehouse_summary.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class TransferRemoteDataSource {
@@ -346,5 +347,108 @@ class TransferRemoteDataSource {
       return response.toInt();
     }
     return int.tryParse('$response') ?? 0;
+  }
+
+  Future<List<TransferSourceItem>> fetchTransferSourceItems({
+    required String warehouseId,
+    String? search,
+  }) async {
+    final List<dynamic> stockRows = await _supabaseClient
+        .from('inventory_stock')
+        .select('variant_id, quantity_on_hand')
+        .eq('warehouse_id', warehouseId)
+        .gt('quantity_on_hand', 0);
+
+    if (stockRows.isEmpty) {
+      return const <TransferSourceItem>[];
+    }
+
+    final Set<String> variantIds = stockRows
+        .cast<Map<String, dynamic>>()
+        .map((Map<String, dynamic> row) => row['variant_id'] as String)
+        .toSet();
+
+    final List<dynamic> variantRows = await _supabaseClient
+        .from('product_variants')
+        .select(
+          'id, sku, unit, color, size, products!inner(id, product_name)',
+        )
+        .inFilter('id', variantIds.toList())
+        .eq('is_active', true);
+
+    final String normalizedSearch = search?.trim().toLowerCase() ?? '';
+    final List<TransferSourceItem> items = <TransferSourceItem>[];
+
+    for (final Map<String, dynamic> variant
+        in variantRows.cast<Map<String, dynamic>>()) {
+      final String variantId = variant['id'] as String;
+      final int onHand = await _fetchOnHand(warehouseId, variantId);
+      final int reserved = await _fetchReservedTransferQuantity(
+        fromWarehouseId: warehouseId,
+        productVariantId: variantId,
+      );
+      final int available = TransferDomainRules.computeAvailableToTransfer(
+        onHandInBulkAndPick: onHand,
+        reservedForTransfer: reserved,
+      );
+      if (available <= 0) {
+        continue;
+      }
+
+      final dynamic productData = variant['products'];
+      final String productName = productData is Map<String, dynamic>
+          ? productData['product_name'] as String? ?? ''
+          : '';
+      final String sku = variant['sku'] as String? ?? '';
+      final String itemName = productName.trim().isNotEmpty ? productName : sku;
+      final String searchIndex =
+          '$sku $itemName ${variant['color']} ${variant['size']}'.toLowerCase();
+      if (normalizedSearch.isNotEmpty && !searchIndex.contains(normalizedSearch)) {
+        continue;
+      }
+
+      items.add(
+        TransferSourceItem(
+          productVariantId: variantId,
+          sku: sku,
+          itemName: itemName,
+          uom: variant['unit'] as String?,
+          availableToTransfer: available,
+          onHandInBulkAndPick: onHand,
+          reservedForTransfer: reserved,
+        ),
+      );
+    }
+
+    items.sort((TransferSourceItem left, TransferSourceItem right) {
+      final int bySku = left.sku.toLowerCase().compareTo(right.sku.toLowerCase());
+      if (bySku != 0) {
+        return bySku;
+      }
+      return left.itemName.toLowerCase().compareTo(right.itemName.toLowerCase());
+    });
+    return items;
+  }
+
+  Future<int> _fetchReservedTransferQuantity({
+    required String fromWarehouseId,
+    required String productVariantId,
+  }) async {
+    final List<dynamic> rows = await _supabaseClient
+        .from('transfer_request_items')
+        .select('qty_approved, transfer_requests!inner(status, from_warehouse_id)')
+        .eq('product_variant_id', productVariantId)
+        .eq('transfer_requests.from_warehouse_id', fromWarehouseId)
+        .inFilter('transfer_requests.status', <String>[
+          'pending_approval',
+          'approved',
+          'dispatched',
+        ]);
+
+    int reserved = 0;
+    for (final Map<String, dynamic> row in rows.cast<Map<String, dynamic>>()) {
+      reserved += (row['qty_approved'] as num?)?.toInt() ?? 0;
+    }
+    return reserved;
   }
 }

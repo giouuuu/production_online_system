@@ -1,6 +1,6 @@
-import 'package:production_inventory_system/core/rbac/admin_route_access_dto.dart';
-import 'package:production_inventory_system/features/auth/0_data/models/auth_user_profile.dart';
-import 'package:production_inventory_system/features/warehouse/0_data/models/warehouse_summary.dart';
+import 'package:production_system_online/core/rbac/admin_route_access_dto.dart';
+import 'package:production_system_online/features/auth/0_data/models/auth_user_profile.dart';
+import 'package:production_system_online/features/warehouse/0_data/models/warehouse_summary.dart';
 
 class OfflineSessionSnapshot {
   const OfflineSessionSnapshot({

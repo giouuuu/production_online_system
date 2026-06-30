@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:production_inventory_system/app/state/app_session_controller.dart';
-import 'package:production_inventory_system/dependencies_injection.dart';
-import 'package:production_inventory_system/features/transfer/0_data/models/transfer_models.dart';
-import 'package:production_inventory_system/features/transfer/1_domain/services/transfer_service.dart';
+import 'package:production_system_online/app/state/app_session_controller.dart';
+import 'package:production_system_online/dependencies_injection.dart';
+import 'package:production_system_online/features/transfer/0_data/models/transfer_models.dart';
+import 'package:production_system_online/features/transfer/1_domain/services/transfer_service.dart';
 
 class TransferDetailScreenProvider extends StatelessWidget {
   const TransferDetailScreenProvider({required this.transferId, super.key});

@@ -1,4 +1,4 @@
-import 'package:production_inventory_system/features/auth/2_presentation/bloc/auth_login_event.dart';
+import 'package:production_system_online/features/auth/2_presentation/bloc/auth_login_event.dart';
 
 sealed class AuthLoginState {
   const AuthLoginState();

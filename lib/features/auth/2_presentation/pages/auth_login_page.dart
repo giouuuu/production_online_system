@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:production_inventory_system/app/theme/app_colors.dart';
-import 'package:production_inventory_system/app/theme/app_theme.dart';
-import 'package:production_inventory_system/features/auth/2_presentation/widgets/auth_login_form.dart';
+import 'package:production_system_online/app/theme/app_colors.dart';
+import 'package:production_system_online/app/theme/app_theme.dart';
+import 'package:production_system_online/features/auth/2_presentation/widgets/auth_login_form.dart';
 
 class AuthLoginPage extends StatelessWidget {
   const AuthLoginPage({super.key});

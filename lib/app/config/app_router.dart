@@ -1,28 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:production_inventory_system/app/state/app_session_controller.dart';
-import 'package:production_inventory_system/core/rbac/admin_route_access_dto.dart';
-import 'package:production_inventory_system/app/widgets/dashboard_shell_scaffold.dart';
-import 'package:production_inventory_system/core/rbac/route_access_service.dart';
-import 'package:production_inventory_system/dependencies_injection.dart';
-import 'package:production_inventory_system/features/auth/2_presentation/screens/auth_complete_profile_screen.dart';
-import 'package:production_inventory_system/features/auth/2_presentation/screens/admin_roles_screen.dart';
-import 'package:production_inventory_system/features/auth/2_presentation/screens/admin_users_screen.dart';
-import 'package:production_inventory_system/features/auth/2_presentation/screens/auth_entry_screen.dart';
-import 'package:production_inventory_system/features/auth/1_domain/services/auth_post_login_service.dart';
-import 'package:production_inventory_system/features/auth/2_presentation/screens/auth_login_screen.dart';
-import 'package:production_inventory_system/features/auth/2_presentation/screens/auth_warehouse_selection_screen.dart';
-import 'package:production_inventory_system/features/transfer/2_presentation/screens/inventory_movements_screen.dart';
-import 'package:production_inventory_system/features/transfer/2_presentation/screens/transfer_create_screen.dart';
-import 'package:production_inventory_system/features/transfer/2_presentation/screens/transfer_detail_screen.dart';
-import 'package:production_inventory_system/features/transfer/2_presentation/screens/transfer_list_screen.dart';
-import 'package:production_inventory_system/features/production/2_presentation/screens/production_order_list_screen.dart';
-import 'package:production_inventory_system/features/production/2_presentation/screens/production_order_create_screen.dart';
-import 'package:production_inventory_system/features/production/2_presentation/screens/production_rejected_screen.dart';
-import 'package:production_inventory_system/features/inventory/2_presentation/screens/inventory_workspace_screen.dart';
-import 'package:production_inventory_system/features/production/2_presentation/screens/production_workspace_screen.dart';
-import 'package:production_inventory_system/features/stain/2_presentation/screens/stain_workspace_screen.dart';
-import 'package:production_inventory_system/features/warehouse/2_presentation/screens/warehouse_workspace_screen.dart';
+import 'package:production_system_online/app/state/app_session_controller.dart';
+import 'package:production_system_online/core/rbac/admin_route_access_dto.dart';
+import 'package:production_system_online/app/widgets/dashboard_shell_scaffold.dart';
+import 'package:production_system_online/core/rbac/route_access_service.dart';
+import 'package:production_system_online/dependencies_injection.dart';
+import 'package:production_system_online/features/auth/2_presentation/screens/auth_complete_profile_screen.dart';
+import 'package:production_system_online/features/auth/2_presentation/screens/admin_roles_screen.dart';
+import 'package:production_system_online/features/auth/2_presentation/screens/admin_users_screen.dart';
+import 'package:production_system_online/features/auth/2_presentation/screens/auth_entry_screen.dart';
+import 'package:production_system_online/features/auth/1_domain/services/auth_post_login_service.dart';
+import 'package:production_system_online/features/auth/2_presentation/screens/auth_login_screen.dart';
+import 'package:production_system_online/features/auth/2_presentation/screens/auth_warehouse_selection_screen.dart';
+import 'package:production_system_online/features/transfer/2_presentation/screens/inventory_movements_screen.dart';
+import 'package:production_system_online/features/transfer/2_presentation/screens/transfer_create_screen.dart';
+import 'package:production_system_online/features/transfer/2_presentation/screens/transfer_detail_screen.dart';
+import 'package:production_system_online/features/transfer/2_presentation/screens/transfer_list_screen.dart';
+import 'package:production_system_online/features/production/2_presentation/screens/production_order_list_screen.dart';
+import 'package:production_system_online/features/production/2_presentation/screens/production_order_create_screen.dart';
+import 'package:production_system_online/features/production/2_presentation/screens/production_rejected_screen.dart';
+import 'package:production_system_online/features/inventory/2_presentation/screens/inventory_workspace_screen.dart';
+import 'package:production_system_online/features/production/2_presentation/screens/production_workspace_screen.dart';
+import 'package:production_system_online/features/stain/2_presentation/screens/stain_workspace_screen.dart';
+import 'package:production_system_online/features/warehouse/2_presentation/screens/warehouse_workspace_screen.dart';
 
 final class AppRoutePaths {
   static const String entryLogin = '/';
@@ -446,13 +446,6 @@ final class AppRouter {
         if (cachedAdminAccess?.canView ?? false) {
           return null;
         }
-        if (sessionController.isOfflineMode) {
-          return sessionController.allowedRouteLocations.isEmpty
-              ? AppRoutePaths.authForbidden
-              : resolveAccessibleShellLocation(
-                  sessionController.allowedRouteLocations,
-                );
-        }
         final String? warehouseId = sessionController.selectedWarehouse?.id;
         final bool canViewAdminRoute =
             (await getIt<RouteAccessService>().getRouteAccess(
@@ -471,13 +464,6 @@ final class AppRouter {
           !sessionController.allowedRouteLocations.contains(
             permissionLocation,
           )) {
-        if (sessionController.isOfflineMode) {
-          return sessionController.allowedRouteLocations.isEmpty
-              ? AppRoutePaths.authForbidden
-              : resolveAccessibleShellLocation(
-                  sessionController.allowedRouteLocations,
-                );
-        }
         final Set<String> refreshedAllowedRoutes =
             await getIt<AuthPostLoginService>().refreshAllowedRoutes(
               force: true,

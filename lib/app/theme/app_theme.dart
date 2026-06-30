@@ -1,7 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
-import 'package:production_inventory_system/app/theme/app_colors.dart';
+import 'package:production_system_online/app/theme/app_colors.dart';
 
 class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
   const AppThemeTokens({

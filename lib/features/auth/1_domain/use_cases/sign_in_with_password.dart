@@ -1,4 +1,4 @@
-import 'package:production_inventory_system/features/auth/1_domain/repositories/auth_repository.dart';
+import 'package:production_system_online/features/auth/1_domain/repositories/auth_repository.dart';
 
 class SignInWithPassword {
   const SignInWithPassword({required AuthRepository repository})

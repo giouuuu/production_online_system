@@ -1,19 +1,20 @@
 import 'package:flutter/foundation.dart';
-import 'package:production_inventory_system/features/production/0_data/models/production_cutting_job.dart';
-import 'package:production_inventory_system/features/production/0_data/models/production_item_stage_summary.dart';
-import 'package:production_inventory_system/features/production/0_data/models/production_order_detail.dart';
-import 'package:production_inventory_system/features/production/0_data/models/production_order_summary.dart';
-import 'package:production_inventory_system/features/production/0_data/models/production_order_upsert_input.dart';
-import 'package:production_inventory_system/features/production/0_data/models/production_packing_temp_bin.dart';
-import 'package:production_inventory_system/features/production/0_data/models/production_rejected_item.dart';
-import 'package:production_inventory_system/features/production/0_data/models/production_stage_rejection_panel.dart';
-import 'package:production_inventory_system/features/production/0_data/models/production_unit_item.dart';
-import 'package:production_inventory_system/features/production/0_data/models/production_line_assignment_payload.dart';
-import 'package:production_inventory_system/features/production/0_data/models/production_stage_queue_item.dart';
-import 'package:production_inventory_system/features/production/0_data/models/warehouse_line_record.dart';
-import 'package:production_inventory_system/features/production/1_domain/entities/production_stage_board_snapshot.dart';
-import 'package:production_inventory_system/core/local/app_local_database.dart'
-    show WarehouseLine;
+import 'package:production_system_online/features/production/0_data/models/production_cutting_job.dart';
+import 'package:production_system_online/features/production/0_data/models/production_item_timeline_event.dart';
+import 'package:production_system_online/features/production/0_data/models/production_item_stage_summary.dart';
+import 'package:production_system_online/features/production/0_data/models/production_order_detail.dart';
+import 'package:production_system_online/features/production/0_data/models/production_order_summary.dart';
+import 'package:production_system_online/features/production/0_data/models/production_order_upsert_input.dart';
+import 'package:production_system_online/features/production/0_data/models/production_packing_temp_bin.dart';
+import 'package:production_system_online/features/production/0_data/models/production_product_stage_flow_option.dart';
+import 'package:production_system_online/features/production/0_data/models/production_rejected_item.dart';
+import 'package:production_system_online/features/production/0_data/models/production_stage_rejection_panel.dart';
+import 'package:production_system_online/features/production/0_data/models/production_unit_item.dart';
+import 'package:production_system_online/features/production/0_data/models/production_line_assignment_payload.dart';
+import 'package:production_system_online/features/production/0_data/models/production_stage_queue_item.dart';
+import 'package:production_system_online/features/production/0_data/models/warehouse_line_record.dart';
+import 'package:production_system_online/features/production/1_domain/entities/production_stage_board_snapshot.dart';
+import 'package:production_system_online/features/production/0_data/models/warehouse_line.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class ProductionOrderRemoteDataSource {
@@ -723,17 +724,25 @@ class ProductionOrderRemoteDataSource {
     );
 
     _ensureRpcSuccess(response);
+    final String? orderId = response['orderId'] as String?;
+    if (orderId == null || orderId.trim().isEmpty) {
+      throw StateError('Production order was saved but no order id was returned.');
+    }
     debugPrint(
       '[ProductionOrderCreate][Remote] RPC production_upsert_order success '
-      'po=${input.poNumber} response=$response',
+      'po=${input.poNumber} orderId=$orderId',
     );
-    return response['orderId'] as String;
+    return orderId;
   }
 
   Future<void> updateProductionOrder({
     required String orderId,
     required ProductionOrderUpsertInput input,
   }) async {
+    debugPrint(
+      '[ProductionOrderCreate][Remote] RPC production_upsert_order update '
+      'orderId=$orderId warehouse=${input.warehouseId} po=${input.poNumber}',
+    );
     final Map<String, dynamic> response = await _rpcMap(
       'production_upsert_order',
       params: _buildOrderRpcParams(input, orderId: orderId),
@@ -1554,6 +1563,101 @@ class ProductionOrderRemoteDataSource {
     return response['message'] as String? ?? 'Temp bin moved to open bin.';
   }
 
+  Future<List<ProductionItemTimelineEvent>> fetchProductionItemTimeline({
+    required String productionItemId,
+  }) async {
+    final dynamic response = await _supabaseClient.rpc(
+      'production_get_item_timeline',
+      params: <String, dynamic>{'p_production_item_id': productionItemId},
+    );
+
+    final List<dynamic> rows = switch (response) {
+      List<dynamic> list => list,
+      Map<String, dynamic> map =>
+        (map['records'] as List<dynamic>?) ??
+            (map['events'] as List<dynamic>?) ??
+            const <dynamic>[],
+      _ => const <dynamic>[],
+    };
+
+    return rows
+        .cast<Map<String, dynamic>>()
+        .map(
+          (Map<String, dynamic> row) => ProductionItemTimelineEvent(
+            id: row['id'] as String? ?? '',
+            fromStageCode: row['from_stage_code'] as String?,
+            fromStageName: row['from_stage_name'] as String?,
+            toStageCode: row['to_stage_code'] as String?,
+            toStageName: row['to_stage_name'] as String?,
+            eventType: row['event_type'] as String? ?? '',
+            eventResult: row['event_result'] as String?,
+            reason: row['reason'] as String?,
+            createdAt: row['created_at'] == null
+                ? null
+                : DateTime.tryParse(row['created_at'].toString()),
+          ),
+        )
+        .toList(growable: false);
+  }
+
+  Future<String?> fetchAssignedWarehouseLineIdForDetail({
+    required String detailId,
+  }) async {
+    final Map<String, dynamic>? response = await _supabaseClient
+        .from('production_order_details')
+        .select('warehouse_line_id')
+        .eq('id', detailId)
+        .maybeSingle();
+    return response?['warehouse_line_id'] as String?;
+  }
+
+  Future<void> releaseWarehouseLineFromDetail({
+    required String detailId,
+    required String warehouseLineId,
+    required String contextWarehouseId,
+  }) async {
+    final Map<String, dynamic> response = await _invokeFirstSuccessfulRpcMap(
+      'production_release_warehouse_line',
+      candidateParams: <Map<String, dynamic>>[
+        <String, dynamic>{
+          'p_production_order_detail_id': detailId,
+          'p_warehouse_line_id': warehouseLineId,
+          'p_context_warehouse_id': contextWarehouseId,
+        },
+        <String, dynamic>{
+          'p_detail_id': detailId,
+          'p_warehouse_line_id': warehouseLineId,
+          'p_warehouse_id': contextWarehouseId,
+        },
+      ],
+    );
+    _ensureRpcSuccess(response);
+  }
+
+  Future<void> returnProductionItemFromStain({
+    required String productionItemId,
+  }) async {
+    final Map<String, dynamic> response = await _rpcMap(
+      'production_return_item_from_stain',
+      params: <String, dynamic>{'p_production_item_id': productionItemId},
+    );
+    _ensureRpcSuccess(response);
+  }
+
+  Future<void> rejectProductionItemFromStain({
+    required String productionItemId,
+    String? reason,
+  }) async {
+    final Map<String, dynamic> response = await _rpcMap(
+      'production_reject_item_from_stain',
+      params: <String, dynamic>{
+        'p_production_item_id': productionItemId,
+        if (reason != null && reason.trim().isNotEmpty) 'p_reason': reason.trim(),
+      },
+    );
+    _ensureRpcSuccess(response);
+  }
+
   Map<String, dynamic> _buildOrderRpcParams(
     ProductionOrderUpsertInput input, {
     String? orderId,
@@ -1849,6 +1953,73 @@ class ProductionOrderRemoteDataSource {
     debugPrint(
       '[ProductionOrderRemoteDataSource] RPC failure: $functionName params=$params error=$error',
     );
+  }
+
+  Future<List<ProductionProductStageFlowOption>> fetchProductStageFlowOptions({
+    required String productId,
+  }) async {
+    final List<dynamic> flowRows = await _supabaseClient
+        .from('product_production_stages')
+        .select(
+          'stage_id, sort_order, is_required, production_stages(id, code, name, is_active)',
+        )
+        .eq('product_id', productId)
+        .order('sort_order');
+
+    final List<ProductionProductStageFlowOption> options =
+        <ProductionProductStageFlowOption>[];
+    for (final Map<String, dynamic> row
+        in flowRows.cast<Map<String, dynamic>>()) {
+      final dynamic stageData = row['production_stages'];
+      if (stageData is! Map<String, dynamic>) {
+        continue;
+      }
+      final bool isActive = stageData['is_active'] as bool? ?? false;
+      if (!isActive) {
+        continue;
+      }
+      options.add(
+        ProductionProductStageFlowOption(
+          id: row['stage_id'] as String,
+          code: stageData['code'] as String? ?? '',
+          name: stageData['name'] as String? ?? 'Stage',
+          sortOrder: row['sort_order'] as int? ?? 0,
+          isRequired: row['is_required'] as bool? ?? false,
+          isActive: isActive,
+        ),
+      );
+    }
+    return options;
+  }
+
+  Future<List<ProductionResizeVariantOption>> fetchActiveProductVariants({
+    required String productId,
+  }) async {
+    final List<dynamic> rows = await _supabaseClient
+        .from('product_variants')
+        .select('id, sku, color, unit, is_active, sizes(prefix, name)')
+        .eq('product_id', productId)
+        .eq('is_active', true)
+        .order('sku');
+
+    return rows.cast<Map<String, dynamic>>().map((
+      Map<String, dynamic> row,
+    ) {
+      final dynamic sizeData = row['sizes'];
+      final String? sizePrefix = sizeData is Map<String, dynamic>
+          ? sizeData['prefix'] as String?
+          : null;
+      final String? sizeName = sizeData is Map<String, dynamic>
+          ? sizeData['name'] as String?
+          : null;
+      return ProductionResizeVariantOption(
+        id: row['id'] as String,
+        sku: row['sku'] as String? ?? '',
+        color: row['color'] as String? ?? '',
+        sizePrefix: sizePrefix,
+        sizeName: sizeName ?? row['unit'] as String?,
+      );
+    }).toList(growable: false);
   }
 }
 

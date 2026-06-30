@@ -2,9 +2,9 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:production_inventory_system/core/config/app_env.dart';
+import 'package:production_system_online/core/config/app_env.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:production_inventory_system/features/auth/0_data/models/auth_user_profile.dart';
+import 'package:production_system_online/features/auth/0_data/models/auth_user_profile.dart';
 
 class AuthRemoteDataSource {
   const AuthRemoteDataSource({required SupabaseClient supabaseClient})

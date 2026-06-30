@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:production_inventory_system/app/theme/app_colors.dart';
-import 'package:production_inventory_system/app/theme/app_theme.dart';
+import 'package:production_system_online/app/theme/app_colors.dart';
+import 'package:production_system_online/app/theme/app_theme.dart';
 
 class BrandedLoadingIndicator extends StatelessWidget {
   const BrandedLoadingIndicator({

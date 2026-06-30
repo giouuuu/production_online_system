@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:production_inventory_system/features/stain/0_data/models/stain_item.dart';
+import 'package:production_system_online/features/stain/0_data/models/stain_item.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class StainRemoteDataSource {

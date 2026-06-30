@@ -1,5 +1,5 @@
-import 'package:production_inventory_system/features/production/0_data/models/production_unit_item.dart';
-import 'package:production_inventory_system/features/production/0_data/models/production_stage_rejection_panel.dart';
+import 'package:production_system_online/features/production/0_data/models/production_unit_item.dart';
+import 'package:production_system_online/features/production/0_data/models/production_stage_rejection_panel.dart';
 
 class ProductionStageWorkspaceEvent {
   const ProductionStageWorkspaceEvent._();

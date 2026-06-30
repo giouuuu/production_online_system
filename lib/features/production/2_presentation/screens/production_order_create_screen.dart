@@ -3,17 +3,17 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:production_inventory_system/app/config/app_router.dart';
-import 'package:production_inventory_system/app/state/app_session_controller.dart';
-import 'package:production_inventory_system/app/theme/app_theme.dart';
-import 'package:production_inventory_system/app/widgets/branded_loading_indicator.dart';
-import 'package:production_inventory_system/core/rbac/route_access_service.dart';
-import 'package:production_inventory_system/dependencies_injection.dart';
-import 'package:production_inventory_system/features/production/0_data/models/production_order_upsert_input.dart';
-import 'package:production_inventory_system/features/production/0_data/models/production_variant_option.dart';
-import 'package:production_inventory_system/features/production/2_presentation/bloc/production_order_form_bloc.dart';
-import 'package:production_inventory_system/features/production/2_presentation/bloc/production_order_form_event.dart';
-import 'package:production_inventory_system/features/production/2_presentation/bloc/production_order_form_state.dart';
+import 'package:production_system_online/app/config/app_router.dart';
+import 'package:production_system_online/app/state/app_session_controller.dart';
+import 'package:production_system_online/app/theme/app_theme.dart';
+import 'package:production_system_online/app/widgets/branded_loading_indicator.dart';
+import 'package:production_system_online/core/rbac/route_access_service.dart';
+import 'package:production_system_online/dependencies_injection.dart';
+import 'package:production_system_online/features/production/0_data/models/production_order_upsert_input.dart';
+import 'package:production_system_online/features/production/0_data/models/production_variant_option.dart';
+import 'package:production_system_online/features/production/2_presentation/bloc/production_order_form_bloc.dart';
+import 'package:production_system_online/features/production/2_presentation/bloc/production_order_form_event.dart';
+import 'package:production_system_online/features/production/2_presentation/bloc/production_order_form_state.dart';
 
 class ProductionOrderFormScreenProvider extends StatelessWidget {
   const ProductionOrderFormScreenProvider({super.key});
@@ -330,6 +330,7 @@ class _ProductionOrderFormScreenState extends State<ProductionOrderFormScreen> {
         }
 
         if (state.didSaveSucceed) {
+          AppSessionScope.of(context).notifyProductionDataChanged();
           _showSnackBar('Production order created successfully.');
           context.go(AppRoutePaths.productionOrders);
         }

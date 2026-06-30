@@ -1,17 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:production_inventory_system/app/app.dart';
-import 'package:production_inventory_system/app/config/app_router.dart';
-import 'package:production_inventory_system/app/screens/mobile_sync_status_screen.dart';
-import 'package:production_inventory_system/app/services/device_sync_service.dart';
-import 'package:production_inventory_system/app/state/app_session_controller.dart';
-import 'package:production_inventory_system/app/theme/app_colors.dart';
-import 'package:production_inventory_system/app/theme/app_theme.dart';
-import 'package:production_inventory_system/dependencies_injection.dart';
-import 'package:production_inventory_system/features/auth/0_data/models/app_notification_summary.dart';
-import 'package:production_inventory_system/features/auth/1_domain/services/auth_post_login_service.dart';
-import 'package:production_inventory_system/features/production/1_domain/services/production_order_service.dart';
-import 'package:production_inventory_system/features/warehouse/0_data/models/warehouse_summary.dart';
+import 'package:production_system_online/app/app.dart';
+import 'package:production_system_online/app/config/app_router.dart';
+import 'package:production_system_online/app/state/app_session_controller.dart';
+import 'package:production_system_online/app/theme/app_colors.dart';
+import 'package:production_system_online/app/theme/app_theme.dart';
+import 'package:production_system_online/dependencies_injection.dart';
+import 'package:production_system_online/features/auth/0_data/models/app_notification_summary.dart';
+import 'package:production_system_online/features/auth/1_domain/services/auth_post_login_service.dart';
+import 'package:production_system_online/features/production/1_domain/services/production_order_service.dart';
+import 'package:production_system_online/features/warehouse/0_data/models/warehouse_summary.dart';
 
 class SessionActionBar extends StatelessWidget {
   const SessionActionBar({
@@ -473,70 +471,6 @@ class _ProfileMenuButton extends StatelessWidget {
       return;
     }
 
-    if (value == 'sync-device') {
-      final String? warehouseId = session.deviceAssignedWarehouseId;
-      final String? accountId = session.activeAccountId;
-      if (warehouseId == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text(deviceAssignmentRequiredSyncMessage)),
-        );
-        return;
-      }
-      if (accountId == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Sign in before syncing this device.')),
-        );
-        return;
-      }
-
-      final AppSessionController sessionController =
-          getIt<AppSessionController>();
-      try {
-        final int dirtyRowCount = await getIt<ProductionOrderService>()
-            .countPendingProductionSyncRows(warehouseId: warehouseId);
-        sessionController.setProductionSyncState(
-          isInProgress: true,
-          pendingCount: dirtyRowCount,
-          failedCount: 0,
-          message: 'Syncing device data...',
-        );
-
-        await getIt<DeviceSyncService>().syncWarehouse(
-          accountId: accountId,
-          warehouseId: warehouseId,
-        );
-        sessionController.notifyProductionDataChanged();
-        sessionController.notifyInventoryDataChanged();
-        sessionController.setProductionSyncState(
-          isInProgress: false,
-          message: 'Device sync completed.',
-        );
-        if (!context.mounted) {
-          return;
-        }
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('Device sync completed.')));
-      } catch (error) {
-        sessionController.setProductionSyncState(
-          isInProgress: false,
-          message: 'Device sync failed: $error',
-        );
-        if (!context.mounted) {
-          return;
-        }
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(error.toString())));
-      }
-      return;
-    }
-
-    if (value == 'sync-center') {
-      _showMobileSyncCenter(context);
-      return;
-    }
-
     if (value == 'switch-account' || value == 'logout') {
       await getIt<AuthPostLoginService>().signOut();
       if (!context.mounted) {
@@ -556,40 +490,6 @@ class _ProfileMenuButton extends StatelessWidget {
       onSelected: (String value) => _handleSelection(context, value),
       itemBuilder: (BuildContext context) {
         final List<PopupMenuEntry<String>> items = <PopupMenuEntry<String>>[];
-        items.add(
-          PopupMenuItem<String>(
-            value: 'sync-center',
-            child: Row(
-              children: <Widget>[
-                Icon(
-                  session.failedProductionSyncCount > 0
-                      ? Icons.error_outline_rounded
-                      : Icons.sync_alt_rounded,
-                ),
-                const SizedBox(width: 10),
-                Text(
-                  session.failedProductionSyncCount > 0
-                      ? 'Sync Center (${session.failedProductionSyncCount} failed)'
-                      : session.pendingProductionSyncCount > 0
-                      ? 'Sync Center (${session.pendingProductionSyncCount} pending)'
-                      : 'Sync Center',
-                ),
-              ],
-            ),
-          ),
-        );
-        items.add(
-          const PopupMenuItem<String>(
-            value: 'sync-device',
-            child: Row(
-              children: <Widget>[
-                Icon(Icons.sync_rounded),
-                SizedBox(width: 10),
-                Text('Sync Device'),
-              ],
-            ),
-          ),
-        );
         items.add(
           PopupMenuItem<String>(
             value: 'toggle-theme',
@@ -652,43 +552,18 @@ class _ProfileMenuButton extends StatelessWidget {
               height: 30,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: session.isOfflineMode
-                    ? context.shellPanelColor
-                    : context.shellAccentColor,
-                border: session.isOfflineMode
-                    ? Border.all(
-                        color: context.theme.colorScheme.error,
-                        width: 2,
-                      )
-                    : null,
+                color: context.shellAccentColor,
               ),
               child: Center(
-                child: session.isOfflineMode
-                    ? Icon(
-                        Icons.cloud_off_rounded,
-                        size: 16,
-                        color: context.theme.colorScheme.error,
-                      )
-                    : session.isProductionSyncInProgress
-                    ? SizedBox(
-                        width: 14,
-                        height: 14,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: context.isDarkMode
-                              ? AppColors.black
-                              : AppColors.white,
-                        ),
-                      )
-                    : Text(
-                        session.userProfile?.initials ?? 'UA',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: context.isDarkMode
-                              ? AppColors.black
-                              : AppColors.white,
-                        ),
-                      ),
+                child: Text(
+                  session.userProfile?.initials ?? 'UA',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: context.isDarkMode
+                        ? AppColors.black
+                        : AppColors.white,
+                  ),
+                ),
               ),
             ),
             const SizedBox(width: 8),
@@ -718,49 +593,9 @@ class _ProfileMenuButton extends StatelessWidget {
               size: 18,
               color: context.shellMutedTextColor,
             ),
-            if (session.failedProductionSyncCount > 0 ||
-                session.pendingProductionSyncCount > 0) ...<Widget>[
-              const SizedBox(width: 6),
-              Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: session.failedProductionSyncCount > 0
-                      ? context.theme.colorScheme.error
-                      : context.theme.colorScheme.tertiary,
-                ),
-              ),
-            ],
           ],
         ),
       ),
-    );
-  }
-
-  void _showMobileSyncCenter(BuildContext context) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (BuildContext context) {
-        final double screenHeight = MediaQuery.sizeOf(context).height;
-        return Padding(
-          padding: const EdgeInsets.all(16),
-          child: Material(
-            color: context.shellPanelColor,
-            borderRadius: BorderRadius.circular(28),
-            clipBehavior: Clip.antiAlias,
-            child: SafeArea(
-              top: false,
-              child: SizedBox(
-                height: screenHeight * 0.82,
-                child: const MobileSyncStatusScreen(),
-              ),
-            ),
-          ),
-        );
-      },
     );
   }
 }

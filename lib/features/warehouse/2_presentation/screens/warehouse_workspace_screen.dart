@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
-import 'package:production_inventory_system/core/shared/widgets/module_workspace_view.dart';
-import 'package:production_inventory_system/features/warehouse/0_data/models/warehouse_storage_zone.dart';
-import 'package:production_inventory_system/features/warehouse/2_presentation/screens/warehouse_dashboard_screen.dart';
-import 'package:production_inventory_system/features/warehouse/2_presentation/screens/warehouse_storage_zone_screen.dart';
+import 'package:production_system_online/core/shared/widgets/module_workspace_view.dart';
+import 'package:production_system_online/features/warehouse/0_data/models/warehouse_storage_zone.dart';
+import 'package:production_system_online/features/warehouse/2_presentation/screens/warehouse_dashboard_screen.dart';
+import 'package:production_system_online/features/warehouse/2_presentation/screens/warehouse_storage_zone_screen.dart';
 
 class WarehouseWorkspaceScreenProvider extends StatelessWidget {
   const WarehouseWorkspaceScreenProvider({required this.viewKey, super.key});

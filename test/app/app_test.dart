@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
-import 'package:production_inventory_system/app/app.dart';
-import 'package:production_inventory_system/app/config/app_router.dart';
-import 'package:production_inventory_system/app/state/app_session_controller.dart';
-import 'package:production_inventory_system/core/rbac/admin_route_access_dto.dart';
-import 'package:production_inventory_system/features/auth/0_data/models/auth_user_profile.dart';
-import 'package:production_inventory_system/features/warehouse/0_data/models/warehouse_summary.dart';
+import 'package:production_system_online/app/app.dart';
+import 'package:production_system_online/app/config/app_router.dart';
+import 'package:production_system_online/app/state/app_session_controller.dart';
+import 'package:production_system_online/core/rbac/admin_route_access_dto.dart';
+import 'package:production_system_online/features/auth/0_data/models/auth_user_profile.dart';
+import 'package:production_system_online/features/warehouse/0_data/models/warehouse_summary.dart';
 
 void main() {
   final GetIt getIt = GetIt.instance;
